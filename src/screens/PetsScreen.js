@@ -1,5 +1,4 @@
-
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   Alert,
   FlatList,
@@ -23,7 +22,14 @@ import { sendPetRequest } from '../utils/petApi'
 import { getPetPhotoSource } from '../utils/petPhoto'
 import { colors, fonts, spacing } from '../theme'
 
-function PetsScreen({ navigation }) {
+function PetsScreen({ navigation, route }) {
+  const requestedId = Number(route.params?.selectedPetId)
+
+  const requestedPetId =
+    Number.isInteger(requestedId) && requestedId > 0
+      ? requestedId
+      : null
+
   const {
     data,
     loading,
@@ -31,15 +37,25 @@ function PetsScreen({ navigation }) {
     refetch,
   } = useApi(`${API_URL}/api/mascotas`)
 
-  const [selectedPetId, setSelectedPetId] = useState(null)
-  const [deleteModalVisible, setDeleteModalVisible] = useState(false)
+  const [selectedPetId, setSelectedPetId] =
+    useState(requestedPetId)
+
+  // Recuperar la mascota al volver desde otra pantalla.
+  useEffect(() => {
+    if (requestedPetId !== null) {
+      setSelectedPetId(requestedPetId)
+    }
+  }, [requestedPetId])
+
+  const [deleteModalVisible, setDeleteModalVisible] =
+    useState(false)
+
   const [deleting, setDeleting] = useState(false)
   const [actionError, setActionError] = useState('')
 
   const firstFocus = useRef(true)
   const deletingLock = useRef(false)
 
-  // Conservar actualización al regresar de otras pantallas.
   useFocusEffect(
     useCallback(() => {
       if (firstFocus.current) {
@@ -63,11 +79,11 @@ function PetsScreen({ navigation }) {
   }
 
   function openCard() {
-    if (selectedPet) {
-      navigation.navigate('Carnet', {
-        id: selectedPet.id,
-      })
-    }
+    if (!selectedPet) return
+
+    navigation.navigate('Carnet', {
+      id: selectedPet.id,
+    })
   }
 
   function openEdit() {
@@ -113,6 +129,11 @@ function PetsScreen({ navigation }) {
 
       setDeleteModalVisible(false)
       setSelectedPetId(null)
+
+      navigation.setParams({
+        selectedPetId: undefined,
+      })
+
       refetch()
 
       Alert.alert(
@@ -121,6 +142,7 @@ function PetsScreen({ navigation }) {
       )
     } catch (err) {
       setDeleteModalVisible(false)
+
       setActionError(
         err.message || 'No se pudo eliminar la mascota.'
       )
@@ -133,7 +155,12 @@ function PetsScreen({ navigation }) {
   return (
     <ScreenContainer>
       <Text style={styles.pageTitle}>
-        Mis Mascotas
+        Mis mascotas
+      </Text>
+
+      <Text style={styles.pageHint}>
+        Elige una mascota para ver su ficha,
+        carnet e historial.
       </Text>
 
       {loading ? (
@@ -142,7 +169,10 @@ function PetsScreen({ navigation }) {
         <>
           <Message error={error} />
 
-          <Button variant="secondary" onPress={refetch}>
+          <Button
+            variant="secondary"
+            onPress={refetch}
+          >
             Reintentar
           </Button>
         </>
@@ -152,7 +182,10 @@ function PetsScreen({ navigation }) {
             error="La API no devolvió una lista válida de mascotas."
           />
 
-          <Button variant="secondary" onPress={refetch}>
+          <Button
+            variant="secondary"
+            onPress={refetch}
+          >
             Reintentar
           </Button>
         </>
@@ -167,13 +200,15 @@ function PetsScreen({ navigation }) {
             Registrar mi primera mascota
           </Button>
 
-          <Button variant="secondary" onPress={refetch}>
+          <Button
+            variant="secondary"
+            onPress={refetch}
+          >
             Actualizar lista
           </Button>
         </View>
       ) : (
         <>
-          {/* SELECCIÓN DE MASCOTAS */}
           <View style={styles.selectorSection}>
             <View style={styles.selectorHeader}>
               <Text style={styles.sectionTitle}>
@@ -205,6 +240,11 @@ function PetsScreen({ navigation }) {
                   selected={selectedPet?.id === item.id}
                   onPress={() => {
                     setSelectedPetId(item.id)
+
+                    navigation.setParams({
+                      selectedPetId: item.id,
+                    })
+
                     setActionError('')
                   }}
                 />
@@ -219,7 +259,6 @@ function PetsScreen({ navigation }) {
             />
           </View>
 
-          {/* INFORMACIÓN DE LA MASCOTA */}
           <View style={styles.detailSection}>
             <Text style={styles.infoTitle}>
               Información
@@ -244,7 +283,6 @@ function PetsScreen({ navigation }) {
             )}
           </View>
 
-          {/* CONSERVAMOS LA CONFIRMACIÓN DE ELIMINACIÓN */}
           <ConfirmationModal
             visible={deleteModalVisible}
             title="Eliminar mascota"
@@ -269,10 +307,18 @@ function PetsScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   pageTitle: {
-    marginBottom: 20,
+    marginBottom: 4,
     color: colors.text,
     fontFamily: fonts.displayBold,
     fontSize: 28,
+  },
+
+  pageHint: {
+    marginBottom: 20,
+    color: colors.muted,
+    fontFamily: fonts.body,
+    fontSize: 13,
+    lineHeight: 20,
   },
 
   selectorSection: {

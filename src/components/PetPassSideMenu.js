@@ -1,4 +1,3 @@
-
 import {
   Modal,
   Pressable,
@@ -9,25 +8,93 @@ import {
 
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { PetPassIcon } from './PetPassBottomNavigation'
-import { colors, fonts, radius, spacing } from '../theme'
+
+import {
+  colors,
+  fonts,
+  radius,
+  spacing,
+} from '../theme'
 
 const OPTIONS = [
-  { id: 'home', icon: 'home', label: 'Inicio', route: 'Home' },
-  { id: 'account', icon: 'account', label: 'Mi cuenta', route: 'Cuenta' },
-  { id: 'pets', icon: 'pets', label: 'Mis mascotas', route: 'Mascotas' },
-  { id: 'alerts', icon: 'alerts', label: 'Comunidad y alertas', route: 'Alertas' },
-  { id: 'map', icon: 'map', label: 'Mapa Pet Friendly', route: 'Mapa' },
+  {
+    id: 'home',
+    icon: 'home',
+    label: 'Inicio',
+    route: 'Home',
+  },
+  {
+    id: 'account',
+    icon: 'account',
+    label: 'Mi cuenta',
+    route: 'Cuenta',
+  },
+  {
+    id: 'pets',
+    icon: 'pets',
+    label: 'Mis mascotas',
+    route: 'Mascotas',
+  },
+  {
+    id: 'alerts',
+    icon: 'alerts',
+    label: 'Comunidad y alertas',
+    route: 'Alertas',
+  },
+  {
+    id: 'map',
+    icon: 'map',
+    label: 'Mapa Pet Friendly',
+    route: 'Mapa',
+  },
 ]
 
-function PetPassSideMenu({ visible, navigation, currentRoute, onClose }) {
-  const handleNavigate = (route) => {
+const PET_ROUTES = [
+  'Carnet',
+  'Historial',
+  'EditarMascota',
+]
+
+function PetPassSideMenu({
+  visible,
+  navigation,
+  currentRoute,
+  currentPetId,
+  onClose,
+}) {
+  function handleNavigate(targetRoute) {
     onClose()
-    navigation.navigate(route)
+
+    // Desde una pantalla de mascota, regresar
+    // a su ficha conservando su ID.
+    if (
+      targetRoute === 'Mascotas' &&
+      PET_ROUTES.includes(currentRoute)
+    ) {
+      navigation.popTo(
+        'Mascotas',
+        currentPetId
+          ? { selectedPetId: currentPetId }
+          : undefined
+      )
+
+      return
+    }
+
+    if (targetRoute !== currentRoute) {
+      navigation.navigate(targetRoute)
+    }
   }
 
-  const handleLogout = () => {
+  function handleLogout() {
     onClose()
-    navigation.reset({ index: 0, routes: [{ name: 'Login' }] })
+
+    navigation.reset({
+      index: 0,
+      routes: [
+        { name: 'Login' },
+      ],
+    })
   }
 
   return (
@@ -38,11 +105,20 @@ function PetPassSideMenu({ visible, navigation, currentRoute, onClose }) {
       onRequestClose={onClose}
     >
       <View style={styles.overlay}>
-        <SafeAreaView edges={['top', 'bottom']} style={styles.menu}>
+        <SafeAreaView
+          edges={['top', 'bottom']}
+          style={styles.menu}
+        >
+          {/* ENCABEZADO DEL MENÚ */}
           <View style={styles.header}>
             <View>
-              <Text style={styles.eyebrow}>PETPASS</Text>
-              <Text style={styles.title}>Menú</Text>
+              <Text style={styles.eyebrow}>
+                PETPASS
+              </Text>
+
+              <Text style={styles.title}>
+                Menú
+              </Text>
             </View>
 
             <Pressable
@@ -54,42 +130,62 @@ function PetPassSideMenu({ visible, navigation, currentRoute, onClose }) {
                 pressed && styles.closePressed,
               ]}
             >
-              <Text style={styles.closeText}>✕</Text>
+              <Text style={styles.closeText}>
+                ✕
+              </Text>
             </Pressable>
           </View>
 
+          {/* OPCIONES DE NAVEGACIÓN */}
           <View style={styles.options}>
             {OPTIONS.map((item) => {
-              const active = currentRoute === item.route
+              const active =
+                currentRoute === item.route ||
+                (
+                  item.route === 'Mascotas' &&
+                  PET_ROUTES.includes(currentRoute)
+                )
 
               return (
                 <Pressable
                   key={item.id}
-                  onPress={() => handleNavigate(item.route)}
+                  onPress={() =>
+                    handleNavigate(item.route)
+                  }
                   accessibilityRole="button"
                   accessibilityLabel={item.label}
-                  accessibilityState={{ selected: active }}
+                  accessibilityState={{
+                    selected: active,
+                  }}
                   style={({ pressed }) => [
                     styles.option,
                     active && styles.optionActive,
                     pressed && styles.optionPressed,
                   ]}
                 >
-                  <View style={[
-                    styles.optionIcon,
-                    active && styles.optionIconActive,
-                  ]}>
+                  <View
+                    style={[
+                      styles.optionIcon,
+                      active && styles.optionIconActive,
+                    ]}
+                  >
                     <PetPassIcon
                       name={item.icon}
-                      color={active ? colors.white : colors.accent}
+                      color={
+                        active
+                          ? colors.white
+                          : colors.accent
+                      }
                       size={23}
                     />
                   </View>
 
-                  <Text style={[
-                    styles.optionLabel,
-                    active && styles.optionLabelActive,
-                  ]}>
+                  <Text
+                    style={[
+                      styles.optionLabel,
+                      active && styles.optionLabelActive,
+                    ]}
+                  >
                     {item.label}
                   </Text>
                 </Pressable>
@@ -97,6 +193,7 @@ function PetPassSideMenu({ visible, navigation, currentRoute, onClose }) {
             })}
           </View>
 
+          {/* CERRAR SESIÓN */}
           <View style={styles.footer}>
             <Pressable
               onPress={handleLogout}
@@ -120,6 +217,7 @@ function PetPassSideMenu({ visible, navigation, currentRoute, onClose }) {
           </View>
         </SafeAreaView>
 
+        {/* ÁREA EXTERIOR PARA CERRAR EL MENÚ */}
         <Pressable
           style={styles.backdrop}
           onPress={onClose}
