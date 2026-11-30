@@ -24,80 +24,131 @@ function PawDecoration() {
 }
 
 function HomeScreen({ navigation }) {
-  const { data, loading, error, refetch } = useApi(`${API_URL}/api/mascotas`)
+  const { data, loading, error, refetch } =
+    useApi(`${API_URL}/api/mascotas`)
+
   const firstFocus = useRef(true)
 
-  // Actualizar al volver de registrar/editar/eliminar desde otras pantallas.
-  useFocusEffect(useCallback(() => {
-    if (firstFocus.current) {
-      firstFocus.current = false
-    } else {
-      refetch()
-    }
-  }, [refetch]))
+  // Actualizar mascotas al regresar a Inicio.
+  useFocusEffect(
+    useCallback(() => {
+      if (firstFocus.current) {
+        firstFocus.current = false
+      } else {
+        refetch()
+      }
+    }, [refetch])
+  )
 
   const pets = Array.isArray(data) ? data : []
+
+  function openPet(pet) {
+    navigation.navigate('Mascotas', {
+      selectedPetId: pet.id,
+    })
+  }
 
   return (
     <ScreenContainer>
       <View style={styles.welcome}>
-        <Text style={styles.welcomeTitle}>Hola, Usuario!</Text>
+        <Text style={styles.welcomeTitle}>
+          Hola, Usuario!
+        </Text>
         <PawDecoration />
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Mis Mascotas</Text>
+        <Text style={styles.sectionTitle}>
+          Mis Mascotas
+        </Text>
 
         {loading ? (
-          <View style={styles.emptyCard}><Message loading /></View>
+          <View style={styles.emptyCard}>
+            <Message loading />
+          </View>
         ) : error ? (
           <View style={styles.emptyCard}>
             <Message error={error} />
-            <Button variant="secondary" onPress={refetch}>Reintentar</Button>
+
+            <Button
+              variant="secondary"
+              onPress={refetch}
+            >
+              Reintentar
+            </Button>
           </View>
         ) : !Array.isArray(data) ? (
           <View style={styles.emptyCard}>
-            <Message error="La API no devolvió una lista válida de mascotas." />
-            <Button variant="secondary" onPress={refetch}>Reintentar</Button>
+            <Message
+              error="La API no devolvió una lista válida de mascotas."
+            />
+
+            <Button
+              variant="secondary"
+              onPress={refetch}
+            >
+              Reintentar
+            </Button>
           </View>
         ) : pets.length === 0 ? (
           <View style={styles.emptyCard}>
-            <Text style={styles.emptyIcon}>🐾</Text>
-            <Text style={styles.emptyTitle}>Aún no tienes mascotas registradas</Text>
+            <Text style={styles.emptyIcon}>
+              🐾
+            </Text>
+
+            <Text style={styles.emptyTitle}>
+              Aún no tienes mascotas registradas
+            </Text>
+
             <Text style={styles.emptyText}>
-              Puedes registrar una mascota desde tu celular para ver su carnet e historial.
+              Puedes registrar una mascota desde tu celular
+              para ver su carnet e historial.
             </Text>
           </View>
         ) : (
           <View style={styles.petList}>
             <Text style={styles.listHint}>
-              {pets.length} mascota{pets.length === 1 ? '' : 's'} registrada{pets.length === 1 ? '' : 's'}
+              {pets.length} mascota
+              {pets.length === 1 ? '' : 's'} registrada
+              {pets.length === 1 ? '' : 's'}
             </Text>
+
             {pets.map((pet) => {
               const photo = getPetPhotoSource(pet.photo)
+
               return (
                 <Pressable
                   key={String(pet.id)}
-                  onPress={() => navigation.navigate('Carnet', { id: pet.id })}
-                  accessibilityLabel={`Ver carnet de ${pet.name}`}
-                  style={({ pressed }) => [styles.petItem, pressed && styles.petActionPressed]}
+                  onPress={() => openPet(pet)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Ver ficha y carnet de ${pet.name}`}
+                  style={({ pressed }) => [
+                    styles.petItem,
+                    pressed && styles.petActionPressed,
+                  ]}
                 >
                   <View style={styles.petThumb}>
                     {photo ? (
-                      <Image source={photo} contentFit="cover" style={styles.petThumbImage} />
+                      <Image
+                        source={photo}
+                        contentFit="cover"
+                        style={styles.petThumbImage}
+                      />
                     ) : (
-                      <Text style={styles.petThumbEmoji}>{pet.species === 'Gato' ? '🐱' : '🐶'}</Text>
+                      <Text style={styles.petThumbEmoji}>
+                        {pet.species === 'Gato' ? '🐱' : '🐶'}
+                      </Text>
                     )}
                   </View>
 
                   <View style={styles.petItemText}>
-
                     <Text style={styles.petItemName}>
                       {pet.name}
                     </Text>
 
                     <Text style={styles.petItemMeta}>
-                      {pet.species || 'Mascota'} · {pet.breed || 'Raza no registrada'}
+                      {pet.species || 'Mascota'} ·{' '}
+                      {pet.breed || 'Raza no registrada'}
                     </Text>
 
                     {pet.status === 'lost' && (
@@ -109,11 +160,9 @@ function HomeScreen({ navigation }) {
                     )}
 
                     <Text style={styles.petItemLink}>
-                      Ver carnet digital ›
+                      Ver ficha y carnet ›
                     </Text>
-
                   </View>
-
                 </Pressable>
               )
             })}
@@ -121,16 +170,35 @@ function HomeScreen({ navigation }) {
         )}
 
         <Pressable
-          onPress={() => navigation.navigate('RegistrarMascota')}
-          style={({ pressed }) => [styles.petAction, pressed && styles.petActionPressed]}
+          onPress={() =>
+            navigation.navigate('RegistrarMascota')
+          }
+          accessibilityRole="button"
+          accessibilityLabel="Registrar mascota"
+          style={({ pressed }) => [
+            styles.petAction,
+            pressed && styles.petActionPressed,
+          ]}
         >
-          <View style={styles.petActionIcon}><Text style={styles.plus}>+</Text></View>
+          <View style={styles.petActionIcon}>
+            <Text style={styles.plus}>+</Text>
+          </View>
+
           <View style={styles.petActionText}>
-            <Text style={styles.petActionTitle}>Registrar mascota</Text>
-            <Text style={styles.petActionSubtitle}>Crea su carnet en PetPass</Text>
+            <Text style={styles.petActionTitle}>
+              Registrar mascota
+            </Text>
+
+            <Text style={styles.petActionSubtitle}>
+              Crea su carnet en PetPass
+            </Text>
           </View>
         </Pressable>
-        <Button variant="secondary" onPress={() => navigation.navigate('Mascotas')}>
+
+        <Button
+          variant="secondary"
+          onPress={() => navigation.navigate('Mascotas')}
+        >
           Ver todas mis mascotas
         </Button>
       </View>
@@ -141,20 +209,13 @@ function HomeScreen({ navigation }) {
 const styles = StyleSheet.create({
   welcome: {
     position: 'relative',
-
     minHeight: 100,
-
     marginBottom: 28,
     padding: 24,
-
     justifyContent: 'center',
-
     overflow: 'hidden',
-
     borderRadius: 28,
-
     backgroundColor: '#EFEFEA',
-
     shadowColor: colors.black,
     shadowOffset: {
       width: 0,
@@ -167,37 +228,27 @@ const styles = StyleSheet.create({
 
   welcomeTitle: {
     maxWidth: '70%',
-
     color: '#333333',
-
     fontFamily: fonts.displayBold,
     fontSize: 28,
-
     lineHeight: 34,
-
     zIndex: 2,
   },
 
   paw: {
     position: 'absolute',
-
     right: 0,
     bottom: -8,
-
     width: 125,
     height: 115,
-
     opacity: 0.85,
   },
 
   pawToe: {
     position: 'absolute',
-
     width: 27,
     height: 27,
-
     borderRadius: radius.pill,
-
     backgroundColor: '#C2C095',
   },
 
@@ -223,22 +274,13 @@ const styles = StyleSheet.create({
 
   pawPad: {
     position: 'absolute',
-
     left: 31,
     bottom: 10,
-
     width: 68,
     height: 47,
-
     borderRadius: 30,
-
     backgroundColor: '#C2C095',
-
-    transform: [
-      {
-        rotate: '-4deg',
-      },
-    ],
+    transform: [{ rotate: '-4deg' }],
   },
 
   section: {
@@ -247,26 +289,19 @@ const styles = StyleSheet.create({
 
   sectionTitle: {
     color: '#E16E42',
-
     fontFamily: fonts.displayBold,
     fontSize: 22,
   },
 
   emptyCard: {
     width: '100%',
-
     alignItems: 'center',
-
     gap: 10,
-
     paddingHorizontal: 20,
     paddingVertical: 26,
-
     borderWidth: 1,
     borderColor: '#E5E7EB',
-
     borderRadius: 28,
-
     backgroundColor: colors.surface,
   },
 
@@ -276,77 +311,53 @@ const styles = StyleSheet.create({
 
   emptyTitle: {
     color: '#333333',
-
     fontFamily: fonts.displayBold,
     fontSize: 19,
-
     textAlign: 'center',
   },
 
   emptyText: {
     maxWidth: 320,
-
     color: '#6B7280',
-
     fontFamily: fonts.body,
     fontSize: 13,
-
     lineHeight: 20,
     textAlign: 'center',
   },
 
   petAction: {
     width: '100%',
-
     minHeight: 76,
-
     paddingHorizontal: 20,
     paddingVertical: 16,
-
     flexDirection: 'row',
     alignItems: 'center',
-
     gap: 16,
-
     borderRadius: 20,
-
     backgroundColor: '#E16E42',
-
     ...shadows.orange,
   },
 
   petActionPressed: {
-    transform: [
-      {
-        scale: 0.98,
-      },
-    ],
-
+    transform: [{ scale: 0.98 }],
     opacity: 0.92,
   },
 
   petActionIcon: {
     width: 40,
     height: 40,
-
     alignItems: 'center',
     justifyContent: 'center',
-
     flexShrink: 0,
-
     borderRadius: radius.pill,
-
     backgroundColor: colors.white,
   },
 
   plus: {
     marginTop: -2,
-
     color: '#E16E42',
-
     fontFamily: fonts.bodyBold,
     fontSize: 29,
-
     lineHeight: 32,
   },
 
@@ -356,54 +367,99 @@ const styles = StyleSheet.create({
 
   petActionTitle: {
     marginBottom: 2,
-
     color: colors.white,
-
     fontFamily: fonts.bodyBold,
     fontSize: 15,
-
     lineHeight: 19,
   },
 
-lostBadge: {
-  alignSelf: 'flex-start',
-  backgroundColor: '#FDE8E5',
-  borderColor: '#E6AAA0',
-  borderWidth: 1,
-  borderRadius: 12,
-  paddingHorizontal: 10,
-  paddingVertical: 5,
-  marginTop: 4,
-},
-
-lostBadgeText: {
-  color: '#A73A2D',
-  fontFamily: fonts.bodySemiBold,
-  fontSize: 11,
-},
-
-
   petActionSubtitle: {
     color: colors.white,
-
     fontFamily: fonts.body,
     fontSize: 12,
-
     opacity: 0.95,
   },
-  petList: { gap: 12 },
-  listHint: { color: colors.muted, fontFamily: fonts.body, fontSize: 13 },
-  petItem: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12,
-    backgroundColor: colors.white, borderRadius: 22, borderWidth: 1, borderColor: colors.border,
-    ...shadows.soft },
-  petThumb: { width: 68, height: 68, borderRadius: 18, overflow: 'hidden',
-    alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accent },
-  petThumbImage: { width: '100%', height: '100%' },
-  petThumbEmoji: { fontSize: 30 },
-  petItemText: { flex: 1, gap: 2 },
-  petItemName: { color: colors.textDark, fontFamily: fonts.displayBold, fontSize: 17 },
-  petItemMeta: { color: colors.muted, fontFamily: fonts.body, fontSize: 12 },
-  petItemLink: { color: colors.orange, fontFamily: fonts.bodySemiBold, fontSize: 12 },
+
+  lostBadge: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#FDE8E5',
+    borderColor: '#E6AAA0',
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    marginTop: 4,
+  },
+
+  lostBadgeText: {
+    color: '#A73A2D',
+    fontFamily: fonts.bodySemiBold,
+    fontSize: 11,
+  },
+
+  petList: {
+    gap: 12,
+  },
+
+  listHint: {
+    color: colors.muted,
+    fontFamily: fonts.body,
+    fontSize: 13,
+  },
+
+  petItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    padding: 12,
+    backgroundColor: colors.white,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: colors.border,
+    ...shadows.soft,
+  },
+
+  petThumb: {
+    width: 68,
+    height: 68,
+    borderRadius: 18,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.accent,
+  },
+
+  petThumbImage: {
+    width: '100%',
+    height: '100%',
+  },
+
+  petThumbEmoji: {
+    fontSize: 30,
+  },
+
+  petItemText: {
+    flex: 1,
+    gap: 2,
+  },
+
+  petItemName: {
+    color: colors.textDark,
+    fontFamily: fonts.displayBold,
+    fontSize: 17,
+  },
+
+  petItemMeta: {
+    color: colors.muted,
+    fontFamily: fonts.body,
+    fontSize: 12,
+  },
+
+  petItemLink: {
+    color: colors.orange,
+    fontFamily: fonts.bodySemiBold,
+    fontSize: 12,
+  },
 })
 
 export default HomeScreen
