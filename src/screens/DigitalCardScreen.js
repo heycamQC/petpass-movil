@@ -281,11 +281,10 @@ function DigitalCardScreen({ navigation, route }) {
     } catch {
       Alert.alert(
         'No se pudo abrir el perfil',
-        'Comprueba que PetPass Web esté encendida en la misma red.'
+        'Comprueba tu conexión a internet e intenta abrir el enlace nuevamente.'
       )
     }
   }
-
   // -----------------------------------------------
   // DESCARGAR CARNET
   // Aún no existe descarga real en este proyecto.

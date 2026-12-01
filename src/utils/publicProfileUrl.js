@@ -1,18 +1,44 @@
 import { API_URL } from '../config'
 
-// La ruta está confirmada en PetPass Web (src/App.jsx).
-// Se permite sobrescribir la dirección en desarrollo con EXPO_PUBLIC_WEB_URL.
-// Por defecto suponemos que Vite está en el MISMO equipo que Express,
-// pero en el puerto 5173. La dirección solo funciona si la web está encendida.
+// PETPASS EC4 - PERFIL PUBLICO
+//
+// El carnet digital debe abrir el perfil de la
+// mascota en PetPass Web, NO en la API Express.
+//
+// EXPO_PUBLIC_WEB_URL tiene prioridad.
+//
+// Para desarrollo local EC3, conservamos
+// el respaldo IP:3000 -> IP:5173.
+//
+// Para Render, nunca inventamos la direccion
+// web a partir de la URL de la API.
+
 export function getPublicPetProfileUrl(petId) {
+  // Validar el identificador de la mascota.
   const id = Number(petId)
-  if (!Number.isInteger(id) || id <= 0) return null
 
-  const configured = process.env.EXPO_PUBLIC_WEB_URL?.trim()
-  const fallback = API_URL.replace(/:3000\/?$/, ':5173')
-  const base = (configured || fallback).replace(/\/+$/, '')
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    return null
+  }
 
-  if (!/^https?:\/\/[^/]+$/i.test(base)) return null
+  // Obtener la direccion configurada de PetPass Web.
+  const configured =
+    process.env.EXPO_PUBLIC_WEB_URL?.trim()
 
+  // Respaldo permitido solamente para desarrollo local.
+  const localFallback = /:3000\/?$/.test(API_URL)
+    ? API_URL.replace(/:3000\/?$/, ':5173')
+    : ''
+
+  // Dar prioridad a la variable de entorno.
+  const base = (configured || localFallback)
+    .replace(/\/+$/, '')
+
+  // No generar enlaces incorrectos.
+  if (!/^https?:\/\/[^/]+$/i.test(base)) {
+    return null
+  }
+
+  // Construir la ruta publica de la mascota.
   return `${base}/mascotas/${id}/perfil-publico`
 }
