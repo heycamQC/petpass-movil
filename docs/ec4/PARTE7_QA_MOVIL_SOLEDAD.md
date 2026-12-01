@@ -68,80 +68,142 @@ Este incidente se considera del entorno de desarrollo y no constituye, por sí m
 | S7-14 | Galería y vista previa | Funciona sin guardar registros | PASA |
 | S7-15 | Cámara y vista previa | Funciona sin guardar registros | PASA |
 | S7-16 | Generación del QR | QR correcto | PASA |
-| S7-17 | Apertura del perfil público | Abre PetPass Web | PASA |
-| S7-18 | Escaneo de QR válido | Abre perfil correcto | PASA |
-| S7-19 | Escaneo de QR ajeno | Rechazo correcto | PASA |
-| S7-20 | Segundo escaneo tras QR inválido | El lector se reactiva | PASA |
-| S7-21 | Dos QR válidos consecutivos | Ambos perfiles correctos | PASA |
-| S7-22 | Desconexión y recuperación | Muestra error y permite recuperar la conexión | PASA |
+| S7-17 | Apertura del perfil público | Desde el carnet digital se seleccionó la opción para visualizar el perfil público. Se abrió PetPass Web en el navegador, utilizando el dominio https://petpass-la-paz-web.onrender.com y mostrando el perfil correspondiente a la mascota seleccionada. | PASA |
+| S7-18 | Escaneo de QR válido | Se escaneó un código QR generado por el carnet digital de una mascota registrada en PetPass. El lector reconoció el código y abrió en el navegador el perfil público web de la mascota correspondiente. | PASA |
+| S7-19 | Escaneo de QR ajeno | Se escaneó un código QR que no pertenecía a PetPass. La aplicación rechazó el contenido y no abrió ninguna página web externa ajena al sistema. | PASA |
+| S7-20 | Segundo escaneo después de QR inválido | Después de rechazar un código QR ajeno, se utilizó la opción "Escanear otro QR". El lector volvió a activarse y reconoció correctamente un nuevo código QR válido de PetPass. | PASA |
+| S7-21 | Dos QR válidos consecutivos | Se escanearon consecutivamente dos códigos QR correspondientes a mascotas diferentes. En ambos casos se abrió el perfil público web de la mascota correcta, conservando la correspondencia entre cada código y su identificador. | PASA |
+| S7-22 | Desconexión y recuperación de internet | Durante una consulta a la API se interrumpió temporalmente la conexión a internet. La aplicación presentó un estado de error recuperable y, después de restablecer la conexión y reintentar, volvió a cargar la información correctamente. | PASA |
 | S7-23 | Cuenta y pantallas demostrativas | Navegación correcta; sin autenticación real | PASA |
 | S7-24 | Botones y enlaces visibles | Sin rutas rotas en los recorridos comprobados | PASA |
-| S7-25 | Acceso a marcador telefónico | Verificación realizada; describir si está disponible desde el flujo habitual | VERIFICADO |
-| S7-26 | Fotografía en Editar mascota | Verificación realizada; describir si permite reemplazar la fotografía | VERIFICADO |
+| S7-25 | Acceso a marcador telefónico | La revisión de código confirma que `nativeContact.js` implementa `openPhoneDialer()` y que la pantalla nativa puede invocarlo. Sin embargo, el QR habitual abre PetPass Web y no se ha comprobado que ese recorrido abra el marcador telefónico real. | LIMITACIÓN DOCUMENTADA (CÓDIGO) |
+| S7-26 | Fotografía en Editar mascota | La revisión de `EditPetScreen.js` muestra que se conserva la foto existente. No hay controles para reemplazarla o eliminarla desde edición; esas opciones no deben confundirse con la selección de fotos durante el registro. | LIMITACIÓN DOCUMENTADA (CÓDIGO) |
 ### Resumen de QA preliminar
 
-- Casos de la matriz: 26
-- Casos ejecutados: 26
-- Bloques A, B y C: 21 pruebas PASA.
-- Bloque D: 5 verificaciones realizadas.
-- Fallas bloqueantes reportadas: ninguna.
-- Limitaciones: documentadas según el comportamiento observado.
-- Entorno: Expo Go con servicios públicos de Render.
-- APK definitivo: PENDIENTE de validación.
+- Casos registrados en la matriz: **26**.
+- Casos declarados como **PASA**: **24** (S7-01 a S7-24).
+- Casos con limitaciones documentadas: **2** (S7-25 y S7-26).
+- Casos declarados como **FALLA**: **0**.
+- Bloques A, B y C: **21 casos PASA**.
+- Bloque D: **3 casos PASA y 2 limitaciones documentadas**.
+- Entorno de la primera ronda: **Expo Go**, conectado a los servicios públicos de Render.
+- APK definitivo: **VALIDACIÓN NO EJECUTADA**.
 
-Las pruebas realizadas en Expo Go no equivalen a
-una aprobación del APK definitivo.
+Los resultados corresponden a la regresión preliminar
+registrada en Expo Go. No representan una aprobación
+del APK definitivo de Android.
+
+Las limitaciones de S7-25 y S7-26 no se contabilizan
+como funcionalidades aprobadas.
 ## 5. Incidencias y correcciones
 
-Hasta completar la revisión del Bloque D, no se han reportado defectos funcionales reproducibles que requieran modificar el código de PetPass.
+Durante la regresión preliminar no se reportaron
+fallas bloqueantes en los casos declarados PASA.
 
-| ID | Incidencia | Acción | Estado |
+Se identificaron dos limitaciones funcionales conocidas:
+el acceso a una llamada telefónica real desde el flujo
+público QR/web (S7-25) y la ausencia de reemplazo
+de fotografía desde Editar mascota (S7-26).
+
+Estas limitaciones se documentaron sin realizar
+modificaciones de código móvil durante esta entrega.
+
+| ID | Situación | Tratamiento | Estado |
 |---|---|---|---|
-| QA-01 | Expo Go no descargaba la actualización mediante la conexión local | Se investigó la conectividad entre teléfono y Metro | Pruebas posteriores ejecutadas |
-| — | Defectos funcionales de bloques A, B y C | No se requirieron correcciones | Sin fallas reportadas |
+| QA-01 | Expo Go presentó inicialmente `Failed to download remote update` | Se investigó la comunicación con Metro y posteriormente se pudieron ejecutar pruebas en Expo Go | Incidente de entorno observado |
+| LIM-01 | Llamada real desde el perfil público web | Se documentó la diferencia entre la utilidad nativa y el flujo QR/web | Limitación documentada |
+| LIM-02 | Reemplazo de fotografía en Editar mascota | Se documentó la ausencia de esta función en edición | Mejora futura |
 
-Si aparecen fallos durante las pruebas restantes, se documentarán aquí los pasos de reproducción, archivo afectado, corrección y nueva prueba.
+No se aplicaron correcciones funcionales al código
+de PetPass durante esta ronda documental.
+
+- El flujo habitual del QR abre el perfil público
+  de PetPass Web, no la pantalla nativa antigua.
+
+- El botón web de llamada presenta una interfaz
+  simulada. No se ha comprobado que abra el
+  marcador telefónico real desde el flujo público.
+
+- La utilidad nativa `openPhoneDialer()` existe
+  en el código móvil, pero eso no demuestra
+  el funcionamiento de una llamada desde la web.
+
+- `EditPetScreen.js` mantiene la fotografía
+  existente y no ofrece controles para reemplazarla
+  o quitarla desde la edición. El registro de
+  mascotas sí permite seleccionar fotografías.
+
 
 ## 6. Limitaciones conocidas
 
-- El inicio de sesión y registro de tutor son demostrativos, no autenticación real.
-- La API pública es académica y no cuenta con control completo de acceso.
-- SQLite de demostración puede perder datos después de reinicios o despliegues.
-- El QR conduce al perfil público de PetPass Web.
-- La disponibilidad de llamada telefónica desde ese perfil debe verificarse, sin asumir que funciona.
-- El reemplazo de fotografía en Editar mascota se considera una mejora posterior si no está implementado.
-- No se ejecutaron operaciones destructivas sobre la API pública durante la revisión preliminar.
+- El inicio de sesión, la recuperación de contraseña y el registro de tutor son flujos demostrativos. No representan un sistema real de autenticación.
+
+- La API pública es académica y no cuenta con un control completo de acceso y propiedad de registros.
+
+- La base de datos SQLite de demostración puede perder cambios después de reinicios o nuevos despliegues.
+
+- El flujo habitual del código QR abre el perfil público de PetPass Web, no la pantalla nativa antigua.
+
+- La revisión del código muestra que el botón web de llamada presenta una interfaz simulada. No se ha comprobado la apertura del marcador telefónico real desde el recorrido habitual QR/Web.
+
+- La utilidad nativa `openPhoneDialer()` existe en `src/utils/nativeContact.js` y puede ser utilizada desde `PublicPetProfileScreen.js`. Esto no demuestra que una llamada real funcione desde el perfil público web.
+
+- `EditPetScreen.js` conserva la fotografía existente, pero no ofrece controles para reemplazarla o eliminarla desde la pantalla de edición.
+
+- El registro de mascotas sí permite seleccionar fotografías mediante galería o cámara. Esta funcionalidad es diferente del reemplazo posterior de una fotografía.
+
+- Durante la regresión preliminar no se ejecutaron operaciones destructivas ni escrituras no autorizadas sobre la API pública compartida.
+
+- Las pruebas realizadas en Expo Go no equivalen a la validación del APK Android definitivo.
+
 
 ## 7. Primera entrega a Heidy
 
-**Rama:** `test/ec4-p7-mobile-regression`
+**Rama original:** `test/ec4-p7-mobile-regression`
 
-**Commit de QA:** PENDIENTE  
-**Pull Request:** PENDIENTE  
-**Merge a main:** PENDIENTE  
-**Bloqueos funcionales abiertos:** por determinar tras completar la matriz.
+**Commit original:** `e24e51f`
 
-La compilación APK definitiva deberá realizarse después de que los cambios necesarios de QA estén integrados y el equipo confirme que no existen defectos bloqueantes conocidos.
+**Primer Pull Request:** [PR #15](https://github.com/heycamQC/petpass-movil/pull/15)
+
+**Estado del primer Pull Request:** MERGED.
+
+**Commit de integración en main:** `a22340a`
+
+**Verificación:** El historial de Git confirma que el PR #15 incorporó el informe preliminar `docs/ec4/PARTE7_QA_MOVIL_SOLEDAD.md` a la rama principal.
+
+### Aclaraciones documentales posteriores
+
+**Rama de aclaraciones:** `docs/ec4-p7-soledad-qa-aclaraciones`
+
+**Pull Request de aclaraciones:** PENDIENTE DE CREACIÓN.
+
+**Objetivo:** Corregir el conteo de pruebas, precisar los resultados observados y documentar las limitaciones funcionales S7-25 y S7-26.
+
+**Bloqueos nuevos reportados:** Ninguno en los casos declarados PASA.
+
+**Limitaciones conocidas:** Acceso a llamada telefónica real desde el perfil web público y reemplazo de fotografía durante la edición de mascotas.
+
+Esta corrección documental no modifica la implementación móvil, las dependencias, los recursos de marca ni la configuración de Expo/EAS.
 
 ## 8. Validación del APK definitivo
 
 **Estado:** NO EJECUTADA
 
-**Build ID:** PENDIENTE  
-**URL de instalación:** PENDIENTE  
-**Commit de compilación:** PENDIENTE  
+**Build ID:** PENDIENTE (nuevo APK de Heidy)
+**URL de instalación:** PENDIENTE
+**Commit de compilación:** PENDIENTE
 **Fecha de prueba:** PENDIENTE
-
-Una vez recibida la nueva compilación de Heidy se verificarán los casos SA-01 a SA-20 en Android físico, con Wi-Fi desactivado, utilizando datos móviles y sin depender de Expo Go ni Metro.
-
-Los resultados se incorporarán a este mismo informe mediante una segunda entrega documental.
 
 ## 9. Conclusión provisional
 
-La regresión preliminar en Expo Go registra 21 casos satisfactorios sobre la versión integrada de PetPass Móvil.
+Se documentaron 26 casos de regresión preliminar en Expo Go.
+La matriz declara 24 casos PASA y dos verificaciones adicionales(S7-25 y S7-26), cuyos resultados se describen como limitacionesfuncionales de la versión actual, no como nuevas funciones aprobadas.
 
-No se reportaron errores funcionales en los bloques A, B o C.
+No se reportaron fallas bloqueantes en los casos declarados PASA.Durante esta entrega no se modificaron archivos de código funcional,configuración Expo/EAS ni dependencias.
 
-La finalización de la primera ronda depende de ejecutar los cinco casos restantes, registrar cualquier limitación y verificar el contenido del Pull Request.
+El flujo QR habitual abre PetPass Web; la llamada real desde eseperfil público no está implementada de manera verificable.
+La pantalla Editar mascota no permite reemplazar o eliminar la fotografía existente.
 
-La aprobación del APK definitivo requerirá una nueva ronda de pruebas sobre la compilación real entregada por Heidy.
+La primera entrega del informe QA fue integrada a main mediante el PR #15, con commit de integración a22340a. Las aclaraciones documentales posteriores se preparan en la rama docs/ec4-p7-soledad-qa-aclaraciones y se entregarán mediante un Pull Request independiente.
+
+La validación del APK Android definitivo continúa NO EJECUTADA:se realizará en una segunda ronda, con el APK nuevo instalado,Wi-Fi apagado, datos móviles y registro de Build ID y evidencias.
