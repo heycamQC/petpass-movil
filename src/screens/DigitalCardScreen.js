@@ -302,12 +302,6 @@ function DigitalCardScreen({ navigation, route }) {
   // NAVEGACIÓN ORIGINAL
   // -----------------------------------------------
 
-  function openPublicProfile() {
-    navigation.navigate(
-      'PerfilPublico',
-      { id: pet.id }
-    )
-  }
 
   function openMedicalHistory() {
     navigation.navigate(
@@ -474,7 +468,10 @@ function DigitalCardScreen({ navigation, route }) {
       {/* SOLO DOS BOTONES PRINCIPALES */}
       <View style={styles.actions}>
 
-        <Button onPress={openPublicProfile}>
+        <Button
+          onPress={openProfileWeb}
+          disabled={!profileUrl}
+        >
           Ver perfil público
         </Button>
 
