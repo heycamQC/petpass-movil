@@ -321,3 +321,85 @@ Fecha de integración: diciembre de 2026.
 Evidencias: `docs/ec4/PARTE5_MOVIL_SERVICIOS_PUBLICOS.md`
 
 Estado: integración funcional en Expo Go, con verificaciones finales y Pull Request pendientes.
+
+
+## EC4 — Parte 6: Generación y validación del APK Android
+
+Responsable: Heidy.
+
+Fecha de validación: 1 de diciembre de 2026.
+
+### Compilación mediante EAS Build
+
+PetPass La Paz dispone de una compilación Android instalable, generada mediante Expo Application Services (EAS Build).
+
+- Proyecto Expo: `@heycam/petpass-movil`
+- SDK: Expo 58
+- Perfil EAS: `preview`
+- Distribución: `internal`
+- Formato Android: APK
+- Paquete: `com.petpasslapaz.movil`
+- Versión: `1.0.0`
+- Version code: `1`
+
+Para solicitar una compilación desde el proyecto:
+
+```powershell
+eas build --platform android --profile preview
+```
+
+La compilación utiliza las variables `EXPO_PUBLIC_API_URL` y `EXPO_PUBLIC_WEB_URL` configuradas en el entorno `preview` de EAS, apuntando a los servicios públicos de Render.
+
+### APK funcional y enlace de instalación
+
+La segunda compilación terminó correctamente y fue instalada y probada en un dispositivo Android real.
+
+- Build ID: `0d3b4085-a892-41a2-a32f-b61dcb0a4f84`
+- Commit: `1eb4e87`
+- Estado EAS: `finished`
+
+Enlace de instalación y registros:
+
+https://expo.dev/accounts/heycam/projects/petpass-movil/builds/0d3b4085-a892-41a2-a32f-b61dcb0a4f84
+
+### Corrección del inicio de Android
+
+La primera compilación terminó correctamente en EAS, pero la aplicación se cerraba al iniciar.
+
+El diagnóstico mediante ADB identificó un fallo de inicialización de AndroidX WorkManager relacionado con `WorkDatabase.canonicalName`.
+
+Se incorporaron reglas ProGuard mediante `expo-build-properties` para conservar los constructores requeridos por Room y WorkManager.
+
+Después de esta corrección, el segundo APK abrió correctamente en Android.
+
+### Pruebas realizadas
+
+Se verificaron satisfactoriamente desde el APK instalado:
+
+- Inicio independiente de Expo Go y Metro.
+- Conexión con la API pública de Render.
+- Consulta y visualización de mascotas.
+- Carnet digital y generación del QR.
+- Apertura del perfil público en PetPass Web.
+- Escaneo de dos códigos QR y redirección a sus perfiles web.
+- Mapa interactivo y ubicación GPS.
+- Apertura de destinos en Google Maps.
+- Selección de fotografías desde galería y cámara.
+
+Las pruebas se realizaron sin registrar ni modificar datos de mascotas en la API pública.
+
+### Observaciones pendientes
+
+- El ícono Android todavía utiliza recursos visuales predeterminados de Expo. Se planifica sustituirlo por el logotipo oficial de PetPass.
+- La función telefónica nativa está implementada en `PublicPetProfileScreen.js`, pero no se verificó desde el flujo actual del APK.
+- El perfil público web presenta una interfaz de llamada simulada; no se comprobó apertura del marcador real desde esa interfaz.
+- Los servicios gratuitos de Render pueden presentar una demora inicial al reactivarse.
+- La persistencia de SQLite en el alojamiento gratuito no está garantizada.
+
+### Documentación técnica
+
+El informe de compilaciones, diagnóstico, pruebas y observaciones se encuentra en:
+
+`docs/ec4/PARTE6_APK_ANDROID.md`
+
+El APK corresponde a una versión de demostración y no implica publicación en Google Play.

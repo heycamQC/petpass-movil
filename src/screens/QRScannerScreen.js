@@ -1,13 +1,14 @@
 
 import { useCallback, useRef, useState } from 'react'
 import { useFocusEffect } from '@react-navigation/native'
-import { StyleSheet, Text, View } from 'react-native'
+import { Linking, StyleSheet, Text, View } from 'react-native'
 import { CameraView, useCameraPermissions } from 'expo-camera'
 
 import Button from '../components/Button'
 import ScreenContainer from '../components/ScreenContainer'
 import { colors, fonts } from '../theme'
 import { getPetIdFromPetPassQR } from '../utils/qrContent'
+import { getPublicPetProfileUrl } from '../utils/publicProfileUrl'
 
 function QRScannerScreen({ navigation }) {
   const [permission, requestPermission] = useCameraPermissions()
@@ -29,25 +30,43 @@ function QRScannerScreen({ navigation }) {
     }, [])
   )
 
-  function onScan(result) {
-    // Evitar lecturas repetidas.
-    if (scanned.current) return
+  async function onScan(result) {
+  // Evitar lecturas repetidas del mismo QR.
+  if (scanned.current) return
 
-    scanned.current = true
-    setScanning(false)
+  scanned.current = true
+  setScanning(false)
+  setError('')
 
-    const id = getPetIdFromPetPassQR(result?.data)
+  // Validar que el QR pertenece a PetPass Web.
+  const id = getPetIdFromPetPassQR(result?.data)
 
-    if (!id) {
-      setError(
-        'Este código no corresponde a un perfil de PetPass Web configurado.'
-      )
-      return
-    }
-
-    // Abrir el perfil de la mascota identificada.
-    navigation.navigate('PerfilPublico', { id })
+  if (!id) {
+    setError(
+      'Este código no corresponde a un perfil de PetPass Web configurado.'
+    )
+    return
   }
+
+  // Construir la URL pública oficial de esa mascota.
+  const profileUrl = getPublicPetProfileUrl(id)
+
+  if (!profileUrl) {
+    setError(
+      'No se pudo obtener el enlace público de esta mascota.'
+    )
+    return
+  }
+
+  // Abrir el perfil público en el navegador.
+  try {
+    await Linking.openURL(profileUrl)
+  } catch {
+    setError(
+      'No se pudo abrir el perfil público. Comprueba tu conexión a internet.'
+    )
+  }
+}
 
   function retryScan() {
     setError('')
@@ -93,9 +112,9 @@ function QRScannerScreen({ navigation }) {
         </Text>
       )}
 
-      {!!error && (
+      {!scanning && (
         <Button variant="secondary" onPress={retryScan}>
-          Escanear otra vez
+          Escanear otro QR
         </Button>
       )}
 
