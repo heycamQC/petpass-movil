@@ -276,3 +276,48 @@ No cambies la autoría histórica de los commits ni fuerces el historial. Si las
 ---
 
 **Estado EC3:** flujo mínimo y funcionalidades especiales implementados, QA documentado y repositorio de la app móvil separado del repositorio web/API. El requisito de demostración es **Expo Go o APK**, con el código final en `main`.
+## EC4 — Integración con servicios públicos
+
+PetPass Móvil utiliza los servicios públicos de demostración desplegados en Render:
+
+- **API Express:** https://petpass-la-paz-api.onrender.com
+- **PetPass Web:** https://petpass-la-paz-web.onrender.com
+
+### Configuración de Expo Go
+
+Crear `.env.local` a partir de `.env.example` con estas variables:
+
+```dotenv
+EXPO_PUBLIC_API_URL=https://petpass-la-paz-api.onrender.com
+EXPO_PUBLIC_WEB_URL=https://petpass-la-paz-web.onrender.com
+```
+
+Instalar dependencias y ejecutar:
+
+```powershell
+npm ci
+npx expo start --clear
+```
+
+La aplicación podrá consultar mascotas, historial médico, alertas y lugares mediante la API pública.
+
+El carnet digital construye su enlace QR utilizando la URL de PetPass Web.
+
+### Consideraciones
+
+- Render Free puede tardar en iniciar después de un periodo de inactividad.
+- SQLite es una base de demostración sin persistencia garantizada.
+- La API no cuenta con autenticación real. Solo deben utilizarse datos ficticios.
+- El modo local de EC3 continúa disponible mediante las direcciones IPv4 de Express y Vite.
+- Expo Go requiere Metro para ejecutar la aplicación durante el desarrollo.
+- La creación del APK corresponde a EC4 Parte 6.
+
+### Documentación y pruebas
+
+Responsable: Soledad Vásquez.
+
+Fecha de integración: diciembre de 2026.
+
+Evidencias: `docs/ec4/PARTE5_MOVIL_SERVICIOS_PUBLICOS.md`
+
+Estado: integración funcional en Expo Go, con verificaciones finales y Pull Request pendientes.
