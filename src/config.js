@@ -1,10 +1,9 @@
+// API publica de PetPass La Paz en Render.
+// Funciona desde Wi-Fi o datos moviles sin depender de una computadora local.
+// EAS puede establecer EXPO_PUBLIC_API_URL desde el ambiente preview.
 
-// Dirección de la API de PetPass.
-// En un celular real NO sirve localhost: usa la IPv4
-// de la computadora que está ejecutando el backend.
-// Esta dirección puede cambiar al cambiar de red Wi-Fi.
-//export const API_URL = 'http://192.168.10.104:3000'
-//export const API_URL = 'http://10.60.155.163:3000'
-const localFallback = 'http://192.168.1.101:3000'
+const localFallback = 'https://petpass-la-paz-api.onrender.com'
+
 const selected = process.env.EXPO_PUBLIC_API_URL?.trim() || localFallback
+
 export const API_URL = selected.replace(/\/+$/, '')
