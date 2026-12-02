@@ -2,7 +2,72 @@
 
 **PetPass La Paz** es una aplicación móvil para tutores de mascotas que permite registrar a sus animales, consultar su carnet digital y su historial médico, publicar alertas comunitarias y explorar lugares de interés para mascotas en La Paz. Se desarrolla con **React Native + Expo** y comparte la **API Express y la base SQLite** con PetPass Web.
 
-> **Entrega académica:** Taller de Proyectos Interactivos (IMU-324) · EC3. La aplicación se demuestra en un teléfono mediante Expo Go. El **APK no es obligatorio para EC3**; la configuración de EAS queda preparada para una etapa posterior.
+> **Entrega actual: EC4 — Despliegue y calidad (03/12/2026).**
+> PetPass La Paz dispone de una APK Android instalable, con
+> ícono propio y conexión a los servicios públicos de Render.
+> La entrega EC3 mediante Expo Go se conserva como antecedente
+> del desarrollo móvil.
+
+## EC4 — APK Android para evaluación
+
+La aplicación puede instalarse directamente en un teléfono
+Android, sin Expo Go y sin mantener una computadora encendida.
+
+### APK recomendada
+
+- **Aplicación:** PetPass La Paz
+- **Versión:** 1.0.0
+- **Paquete Android:** `com.petpasslapaz.movil`
+- **Perfil EAS:** `preview`
+- **Build ID:** `4d17b998-27ee-4466-bf6c-feb1e1137ee4`
+- **Commit del código compilado:** `6f786de`
+- **Estado EAS:** `finished`
+
+**[Descargar APK de PetPass La Paz](https://expo.dev/artifacts/eas/exCJhlNOwudPjc9e40rz6LlNq1Poe0eixtc2B3PMW-M.apk)**
+
+[Consultar compilación en Expo](https://expo.dev/accounts/heycam/projects/petpass-movil/builds/4d17b998-27ee-4466-bf6c-feb1e1137ee4)
+
+### Servicios públicos
+
+- **Web:** https://petpass-la-paz-web.onrender.com
+- **API:** https://petpass-la-paz-api.onrender.com
+- **Verificación API:** https://petpass-la-paz-api.onrender.com/api/health
+
+La aplicación móvil y la web consumen la misma API Express,
+que utiliza SQLite para almacenar los datos de demostración.
+
+### Cómo instalar la APK en Android
+
+1. Abrir el enlace de descarga desde un teléfono Android.
+2. Descargar el archivo `.apk`.
+3. Si Android lo solicita, permitir la instalación desde
+   esa fuente.
+4. Instalar y abrir **PetPass La Paz**.
+5. Mantener una conexión a Internet mediante Wi-Fi o datos
+   móviles.
+6. Entrar en **Mis mascotas** para comprobar la conexión
+   con la API pública de Render.
+
+No es necesario ejecutar `npm run dev`, `npx expo start`
+ni instalar Expo Go para utilizar esta APK.
+
+### Verificaciones y alcance
+
+- Ícono oficial de PetPass corregido.
+- Instalación y apertura de la APK corregida confirmadas.
+- Conexión pública, registro de mascotas, QR, GPS, mapa,
+  cámara y galería comprobados en la APK anterior.
+- La regresión completa sobre la APK corregida corresponde
+  al cierre de QA del equipo.
+
+La aplicación requiere Internet para consultar los datos
+remotos. No ofrece sincronización offline ni autenticación
+real de usuarios.
+
+Esta APK es una entrega académica de distribución interna,
+no una aplicación publicada en Google Play.
+
+**Evidencia técnica:** [Informe EC4 de Heidy](docs/ec4/PARTE7_APK_DEFINITIVA_HEIDY.md).
 
 ## Repositorios
 
