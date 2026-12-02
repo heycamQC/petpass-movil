@@ -458,7 +458,7 @@ También se aclara que SA-19 no demuestra el funcionamiento de una llamada telef
 
 Los resultados de este informe pueden utilizarse como referencia para el cierre conjunto de EC4.
 
-## 9. Conclusión provisional y cierre de QA
+## 9. Conclusión final y cierre de QA
 
 La Parte 7 de PetPass Móvil comprendió dos rondas diferenciadas de control de calidad.
 
@@ -490,8 +490,11 @@ Los resultados presentados corresponden a pruebas manuales reportadas por la res
 - Rama: `docs/ec4-p7-mobile-apk-validation`.
 - Archivo: `docs/ec4/PARTE7_QA_MOVIL_SOLEDAD.md`.
 - Alcance: documentación de las pruebas finales.
-- Estado del Pull Request: PENDIENTE DE CREACIÓN.
+- Pull Request: [PR #20 — Validación final del APK](https://github.com/heycamQC/petpass-movil/pull/20).
+- Estado del Pull Request: **MERGED — integrado en `main`**.
 - Archivos funcionales modificados: ninguno como parte de esta entrega documental.
+- Resultado: 20 casos ejecutados sobre el APK definitivo, con 20 resultados PASA reportados.
+- Build ID validado: `4d17b998-27ee-4466-bf6c-feb1e1137ee4`.
 
 ### 9.2. Resultado final
 
@@ -501,4 +504,6 @@ La validación se realizó utilizando el APK Android independiente y los servici
 
 La documentación distingue los resultados confirmados manualmente de las limitaciones conocidas y conserva la trazabilidad entre la compilación, el commit utilizado y las pruebas ejecutadas.
 
-El cierre documental individual quedará completado cuando este informe sea revisado, aprobado y fusionado a `main` mediante su Pull Request correspondiente.
+El cierre documental individual de Soledad se completó mediante el PR #20, integrado en la rama `main` del repositorio móvil. Este informe conserva las evidencias de ambas rondas de QA, identifica el Build ID definitivo y documenta las limitaciones funcionales conocidas.
+
+La presente actualización de cierre únicamente actualiza la trazabilidad documental; no modifica los resultados originales de las pruebas ni el código de la aplicación.
