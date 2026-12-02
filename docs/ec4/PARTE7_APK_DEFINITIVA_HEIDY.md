@@ -5,7 +5,7 @@
 **Fecha de compilación y validación inicial:** 01/12/2026
 **Materia:** Taller de Proyectos Interactivos (IMU-324)
 **Repositorio móvil:** https://github.com/heycamQC/petpass-movil
-**Estado del documento:** Evidencia inicial de la APK corregida; la regresión completa y el cierre documental del equipo siguen pendientes.
+**Estado del documento:** Evidencia técnica consolidada de EC4 Parte 7. La APK definitiva fue compilada y validada inicialmente por Heidy. Posteriormente, Soledad documentó una regresión manual de 20 casos sobre la misma compilación, con 20 resultados PASA reportados y las limitaciones correspondientes.
 
 ## 1. Objetivo
 
@@ -100,6 +100,36 @@ Se utilizaron las imágenes originales preparadas para PetPass, sin sustituir la
 | H7-05 | Crear mascota en APK corregida y verla en Web | Registro visible en ambos clientes | No se registró una nueva prueba explícita identificada con este Build ID | PENDIENTE EN APK CORREGIDA |
 | H7-06 | QR, GPS, cámara y galería en APK corregida | Funciones nativas operativas | No se registró repetición explícita en este Build ID | PENDIENTE EN APK CORREGIDA |
 
+
+### Actualización posterior — Regresión final del equipo
+
+Los estados `PENDIENTE EN APK CORREGIDA` de H7-04,
+H7-05 y H7-06 reflejan las pruebas que Heidy no había
+repetido personalmente al redactar la evidencia inicial.
+
+Posteriormente, Soledad ejecutó y documentó una
+regresión funcional de 20 casos sobre la APK definitiva,
+Build ID `4d17b998-27ee-4466-bf6c-feb1e1137ee4`.
+
+Los resultados registrados fueron:
+
+- **Conectividad mediante datos móviles:** SA-02, PASA.
+- **Integración APK → API → Web:** SA-20, PASA reportado.
+- **QR y perfiles públicos:** SA-06 a SA-10, PASA.
+- **Mapa, GPS, cámara y galería:** SA-11 a SA-16, PASA.
+- **Recuperación de conexión:** SA-17, PASA.
+
+**Resumen:** 20 casos ejecutados y 20 resultados PASA
+reportados por Soledad. SA-19 corresponde a la revisión
+del control de contacto y no acredita una llamada
+telefónica real.
+
+Estos resultados complementan las verificaciones
+iniciales de Heidy; no modifican retroactivamente
+la autoría ni los estados de sus pruebas originales.
+
+**Evidencia:** [Informe final de QA móvil de Soledad](PARTE7_QA_MOVIL_SOLEDAD.md).
+
 ### 6.2 Pruebas reportadas en la APK anterior `bf88e937`
 
 | ID | Flujo probado | Resultado observado | Estado |
@@ -138,27 +168,77 @@ No se afirma distribución mediante Google Play Store ni auditoría de seguridad
 
 Si Render estaba inactivo, comprobar antes `https://petpass-la-paz-api.onrender.com/api/health` y repetir la consulta.
 
-## 9. Evidencias por adjuntar o completar
+## 9. Estado final de las evidencias
 
-- [ ] Captura de launcher Android con el **ícono corregido** y el nombre PetPass La Paz; evitar información personal en la captura.
-- [ ] Captura de la versión corregida abierta y de la lista de mascotas con datos móviles.
-- [ ] Captura o registro de una mascota **ficticia** creada desde la APK corregida y visible en Web.
-- [ ] Confirmación de Soledad del QA ejecutado **específicamente** en build `4d17b998`.
-- [ ] Enlace del PR de documentación final de Heidy una vez creado y fusionado.
-- [ ] Estado del tag `v1.0.0` y commit al que apunta, una vez verificado.
+- [x] Ícono oficial y nombre PetPass La Paz
+  visualizados correctamente en el launcher Android.
+  Verificación realizada por Heidy. Captura conservada
+  como evidencia externa al documento.
+
+- [x] APK definitiva instalada y abierta correctamente,
+  con consulta de mascotas mediante datos móviles.
+  Funcionamiento comprobado y captura conservada
+  como evidencia externa al documento.
+
+- [x] Integración APK → API → Web comprobada mediante
+  el registro y consulta de una mascota ficticia.
+  Resultado PASA documentado en la prueba SA-20 de Soledad
+  y en las pruebas públicas del equipo.
+
+- [x] Regresión funcional final de Soledad sobre el
+  Build ID `4d17b998-27ee-4466-bf6c-feb1e1137ee4`.
+  Resultado reportado: 20 casos PASA de 20.
+
+- [x] PR documental de Heidy #19 integrado en `main`.
+  https://github.com/heycamQC/petpass-movil/pull/19
+
+- [x] Tag Git `v1.0.0` publicado en `origin`.
+  Apunta al commit
+  `6f786de608e3f8b0782533f8ea76e003ef229f28`.
 
 ## 10. Traspaso al equipo
 
-**Soledad — QA Android final:** instalar build `4d17b998-27ee-4466-bf6c-feb1e1137ee4` y ejecutar sobre ese artefacto las verificaciones funcionales pendientes, indicando esperado, observado, estado y fecha. Mantener su propio informe `docs/ec4/PARTE7_QA_MOVIL_SOLEDAD.md`; no confundir resultados de Expo Go con resultados de APK.
+**Soledad — QA Android final:** completó la regresión
+manual de la APK definitiva, Build ID `4d17b998`,
+y documentó 20 resultados PASA de 20 casos.
+Su informe se encuentra en
+`docs/ec4/PARTE7_QA_MOVIL_SOLEDAD.md`.
 
-**Daniel — pruebas públicas integradas:** utilizar el mismo Build ID y commit para completar `PRUEBAS.md` en el repositorio Web/API, incluyendo web pública y APK con datos móviles, flujos, datos, errores y función especial. Coordinar las etiquetas web `v1.0` y `v1.0.1`.
+**Daniel — pruebas públicas integradas:** actualizó
+`PRUEBAS.md` del repositorio Web/API con doce casos
+de ejecución pública EC4. Su cierre fue integrado
+mediante el PR #82.
 
-**Heidy — cierre móvil:** mantener el README con el enlace recomendado a esta APK, instrucciones de instalación y URLs públicas; fusionar el PR documental; verificar y crear el tag móvil `v1.0.0` **sobre el commit real del build (`6f786de...`)**, si todavía no existe.
+**Heidy — APK definitiva y versionado:** registró
+la compilación final, los recursos Android y la
+configuración EAS. El PR documental #19 fue integrado
+en `main` y el tag móvil `v1.0.0` fue verificado
+contra el commit utilizado para construir la APK.
 
 ## 11. Estado de cierre
 
-- **APK corregida compilada:** CONFIRMADO.
-- **Commit de build verificado:** CONFIRMADO (`6f786de608e3f8b0782533f8ea76e003ef229f28`).
-- **Ícono corregido y arranque:** PASA, según pruebas reportadas por Heidy.
-- **Pruebas funcionales amplias:** PASA en la APK anterior; pendiente regresión completa específicamente sobre la APK corregida.
-- **PR documental, README y tag `v1.0.0`:** PENDIENTES de registrar y verificar.
+- **APK definitiva compilada:** CONFIRMADO.
+  Build ID `4d17b998-27ee-4466-bf6c-feb1e1137ee4`.
+- **Commit de compilación:** CONFIRMADO.
+  `6f786de608e3f8b0782533f8ea76e003ef229f28`.
+- **Nombre e ícono propios:** PASA, según
+  validación inicial de Heidy.
+- **Instalación y apertura Android:** PASA,
+  según las pruebas documentadas.
+- **Regresión final del equipo:** 20/20 casos
+  PASA reportados por Soledad sobre la APK definitiva.
+- **Integración APK → API → Web:** PASA reportado
+  en el informe de QA y en las pruebas públicas.
+- **PR documental de Heidy #19:** MERGED.
+- **Tag móvil `v1.0.0`:** PUBLICADO Y VERIFICADO.
+  Coincide con el commit de la compilación.
+- **Limitaciones conocidas:** llamada real desde
+  el perfil público web no acreditada; cambio de
+  fotografía en edición no implementado; SQLite
+  sin persistencia permanente garantizada en
+  el alojamiento gratuito.
+
+**Conclusión:** la entrega técnica Android de
+EC4 Parte 7 se encuentra completada y documentada,
+con las limitaciones identificadas y sin afirmar
+funcionalidades que no fueron verificadas.
