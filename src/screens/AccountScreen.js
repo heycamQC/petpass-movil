@@ -1,201 +1,134 @@
-﻿import { useRef,useState } from 'react'
-import { StyleSheet,Text,View,Switch } from 'react-native'
-import FormField from '../components/FormField'
+import { useCallback, useRef, useState } from 'react'
+import { StyleSheet, Switch, Text, View } from 'react-native'
+import { useFocusEffect } from '@react-navigation/native'
+import { AuthField, AuthNotice, AuthSelect, PhoneField } from '../components/AuthFields'
 import Button from '../components/Button'
-import SelectField from '../components/SelectField'
 import ScreenContainer from '../components/ScreenContainer'
 import { useAuth } from '../auth/AuthContext'
-import { colors,fonts,radius,shadows } from '../theme'
-const ZONE_OPTIONS = [
-  { label: 'Sopocachi', value: 'Sopocachi' },
-  { label: 'Miraflores', value: 'Miraflores' },
-  { label: 'Zona Sur', value: 'Zona Sur' },
-  { label: 'El Alto', value: 'El Alto' },
-  { label: 'Centro', value: 'Centro' },
-]
-
-function AvatarIcon() {
-  return (
-    <View style={styles.avatarIcon}>
-      <View style={styles.avatarHead} />
-      <View style={styles.avatarBody} />
-    </View>
-  )
-}
+import { colors, fonts } from '../theme'
+import { OTHER_ZONE, ZONE_OPTIONS, profileForm, profileErrors, profileBody, passwordErrors, hasErrors, errorMessage } from '../utils/authForms'
 
 function AccountScreen() {
-  const { user,saveProfile,changePassword,logout }=useAuth()
-  const [form,setForm]=useState(()=>({name:user.name,phone:user.phone,zone:user.zone,emergencyContact:user.emergencyContact,sharePhone:user.sharePhone,shareName:user.shareName}))
-  const [passwords,setPasswords]=useState({currentPassword:'',newPassword:'',confirm:''})
-  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('')
-  const pending=useRef(false)
-  const change=field=>value=>setForm(old=>({...old,[field]:value}))
-  const changePass=field=>value=>setPasswords(old=>({...old,[field]:value}))
-  async function run(action){
-    if(pending.current)return
-    pending.current=true;setBusy(true);setError('');setMessage('')
-    try{await action()}catch(e){setError(e.message||'No se pudo completar la operación')}
-    finally{pending.current=false;setBusy(false)}
+  const { user, refreshProfile, saveProfile, changePassword, logout } = useAuth()
+  const [form, setForm] = useState(() => profileForm(user))
+  const [passwords, setPasswords] = useState({ currentPassword: '', newPassword: '', confirm: '' })
+  const [loading, setLoading] = useState(true)
+  const [refreshError, setRefreshError] = useState('')
+  const [busy, setBusy] = useState('')
+  const [dirty, setDirty] = useState(false)
+  const [profileFields, setProfileFields] = useState({})
+  const [passFields, setPassFields] = useState({})
+  const [profileError, setProfileError] = useState('')
+  const [passError, setPassError] = useState('')
+  const [logoutError, setLogoutError] = useState('')
+  const [message, setMessage] = useState('')
+  const dirtyRef = useRef(false)
+  const operation = useRef('')
+
+  // Cargar al entrar; conservar un borrador si el usuario vuelve a esta pantalla.
+  const load = useCallback(async (discard = false) => {
+    if (operation.current || (dirtyRef.current && !discard)) return
+    operation.current = 'refresh'
+    setLoading(true); setRefreshError(''); setMessage('')
+    try {
+      const fresh = await refreshProfile()
+      setForm(profileForm(fresh))
+      dirtyRef.current = false; setDirty(false)
+      setProfileFields({}); setProfileError('')
+    } catch (e) {
+      setRefreshError(errorMessage(e, 'No se pudo actualizar el perfil.'))
+    } finally {
+      operation.current = ''; setLoading(false)
+    }
+  }, [refreshProfile])
+
+  useFocusEffect(useCallback(() => { void load() }, [load]))
+
+  function change(field, value) {
+    if (operation.current) return
+    dirtyRef.current = true; setDirty(true)
+    setForm(old => ({ ...old, [field]: value }))
+    setProfileFields(old => ({ ...old, [field === 'otherZone' ? 'zone' : field]: '' }))
+    setProfileError(''); setMessage('')
   }
-  function save(){run(async()=>{
-    const result=await saveProfile(form)
-    setForm({name:result.name,phone:result.phone,zone:result.zone,emergencyContact:result.emergencyContact,sharePhone:result.sharePhone,shareName:result.shareName});setMessage('Datos guardados.')
-  })}
-  function updatePassword(){run(async()=>{
-    if(passwords.newPassword!==passwords.confirm || passwords.newPassword.length<8 || passwords.newPassword.length>128)throw new Error('Confirma una contraseña nueva de 8 a 128 caracteres')
-    await changePassword({currentPassword:passwords.currentPassword,newPassword:passwords.newPassword})
-  })}
-  return <ScreenContainer>
+  function changePass(field, value) {
+    if (operation.current) return
+    setPasswords(old => ({ ...old, [field]: value }))
+    setPassFields(old => ({ ...old, [field]: '', ...(field === 'newPassword' ? { confirm: '' } : {}) }))
+    setPassError('')
+  }
+  async function run(kind, action, onError) {
+    if (operation.current) return
+    operation.current = kind; setBusy(kind); onError('')
+    try { await action() } catch (e) { onError(errorMessage(e)) }
+    finally { operation.current = ''; setBusy('') }
+  }
+  function save() {
+    if (operation.current || refreshError) return
+    const errors = profileErrors(form)
+    setProfileFields(errors); setMessage(''); setProfileError('')
+    if (hasErrors(errors)) return
+    run('profile', async () => {
+      const updated = await saveProfile(profileBody(form))
+      setForm(profileForm(updated)); dirtyRef.current = false; setDirty(false)
+      setMessage('Cambios guardados correctamente.')
+    }, setProfileError)
+  }
+  function updatePassword() {
+    if (operation.current) return
+    const errors = passwordErrors(passwords)
+    setPassFields(errors); setPassError('')
+    if (hasErrors(errors)) return
+    run('password', () => changePassword({ currentPassword: passwords.currentPassword, newPassword: passwords.newPassword }), setPassError)
+  }
+  const locked = loading || Boolean(busy)
+  const profileLocked = locked || Boolean(refreshError)
+  return <ScreenContainer contentStyle={styles.page}>
     <Text style={styles.title}>Mi Cuenta</Text>
-    <View style={styles.card}>
-      <View style={styles.avatarWrapper}><View style={styles.avatar}><AvatarIcon /></View></View>
+    <View style={styles.hero}>
+      <View style={styles.avatar}><Text style={styles.initial}>{user.name.trim().slice(0, 1).toUpperCase()}</Text></View>
       <Text style={styles.userName}>{user.name}</Text>
-      <Text>Correo: {user.email} (no editable)</Text>
-      <View style={styles.form}>
-        <FormField label="Nombre completo" value={form.name} onChangeText={change('name')}/>
-        <FormField label="Teléfono" value={form.phone} onChangeText={change('phone')} keyboardType="phone-pad"/>
-        <SelectField label="Zona" value={form.zone} options={ZONE_OPTIONS} onChange={change('zone')}/>
-        <FormField label="Otra zona (opcional)" value={form.zone} onChangeText={change('zone')}/>
-        <FormField label="Contacto de emergencia" value={form.emergencyContact} onChangeText={change('emergencyContact')} keyboardType="phone-pad"/>
-        <Text>Permitir nombre en perfil público</Text><Switch accessibilityLabel="Compartir nombre" value={form.shareName} onValueChange={change('shareName')}/>
-        <Text>Permitir teléfono en perfil público (+591…)</Text><Switch accessibilityLabel="Compartir teléfono" value={form.sharePhone} onValueChange={change('sharePhone')}/>
-        <Button onPress={save} disabled={busy}>Guardar datos</Button>
-        <Text style={styles.userName}>Cambiar contraseña</Text>
-        <FormField label="Contraseña actual" value={passwords.currentPassword} onChangeText={changePass('currentPassword')} secureTextEntry/>
-        <FormField label="Nueva contraseña" value={passwords.newPassword} onChangeText={changePass('newPassword')} secureTextEntry/>
-        <FormField label="Confirmar nueva contraseña" value={passwords.confirm} onChangeText={changePass('confirm')} secureTextEntry/>
-        <Text>Al cambiarla se cerrarán todas tus sesiones.</Text>
-        <Button onPress={updatePassword} disabled={busy}>Cambiar contraseña</Button>
-        {!!error && <Text accessibilityRole="alert">{error}</Text>}{!!message && <Text>{message}</Text>}
-        <Button variant="secondary" onPress={()=>run(logout)} disabled={busy}>Cerrar sesión</Button>
-      </View>
+      <Text style={styles.heroHint}>Tutor de PetPass</Text>
     </View>
+    <View style={styles.card}>
+      <Text style={styles.heading}>Datos personales</Text>
+      {loading && <AuthNotice type="info">Actualizando tus datos…</AuthNotice>}
+      <AuthNotice>{refreshError}</AuthNotice>
+      {dirty && <Text style={styles.hint}>Tienes cambios sin guardar. Puedes guardarlos o descartarlos al actualizar.</Text>}
+      <Button variant="secondary" disabled={locked} onPress={() => load(true)}>{dirty ? 'Descartar y actualizar' : 'Actualizar datos'}</Button>
+      <AuthField label="Nombre completo *" value={form.name} onChangeText={v => change('name', v)} error={profileFields.name} disabled={profileLocked} maxLength={100}/>
+      <AuthField label="Correo electrónico" value={user.email} readOnly hint="Vinculado a tu cuenta. No se puede modificar."/>
+      <PhoneField label="Teléfono / WhatsApp *" value={form.phone} onChange={v => change('phone', v)} error={profileFields.phone} disabled={profileLocked}/>
+      <AuthSelect label="Zona de residencia" value={form.zone} options={ZONE_OPTIONS} onChange={v => change('zone', v)} disabled={profileLocked}/>
+      {form.zone === OTHER_ZONE && <AuthField label="Especifica tu zona" value={form.otherZone} onChangeText={v => change('otherZone', v)} error={profileFields.zone} disabled={profileLocked} maxLength={100} placeholder="Ej. Villa Fátima"/>}
+      <PhoneField label="Contacto de emergencia (opcional)" value={form.emergencyContact} onChange={v => change('emergencyContact', v)} error={profileFields.emergencyContact} disabled={profileLocked} optional/>
+    </View>
+    <View style={styles.card}>
+      <Text style={styles.heading}>Privacidad</Text>
+      <Text style={styles.hint}>Elige qué información se podrá mostrar en el perfil público de tu mascota cuando esté habilitado.</Text>
+      <View style={styles.switchRow}><Text style={styles.switchLabel}>Compartir mi nombre</Text><Switch accessibilityLabel="Compartir mi nombre" value={form.shareName} onValueChange={v => change('shareName', v)} disabled={profileLocked} trackColor={{true: colors.primaryDark}}/></View>
+      <View style={styles.switchRow}><Text style={styles.switchLabel}>Compartir mi teléfono</Text><Switch accessibilityLabel="Compartir mi teléfono" value={form.sharePhone} onValueChange={v => change('sharePhone', v)} disabled={profileLocked} trackColor={{true: colors.primaryDark}}/></View>
+      <AuthNotice>{profileError}</AuthNotice>
+
+    </View>
+          <Button onPress={save} disabled={profileLocked}>{busy === 'profile' ? 'Guardando…' : 'Guardar cambios'}</Button>
+      <AuthNotice type="success">{message}</AuthNotice>
+    <View style={styles.card}>
+      <Text style={styles.heading}>Seguridad de la cuenta</Text>
+      <Text style={styles.hint}>Al cambiar tu contraseña se cerrarán todas tus sesiones.</Text>
+      <AuthField label="Contraseña actual" value={passwords.currentPassword} onChangeText={v => changePass('currentPassword', v)} password autoComplete="current-password" error={passFields.currentPassword} disabled={locked}/>
+      <AuthField label="Nueva contraseña" value={passwords.newPassword} onChangeText={v => changePass('newPassword', v)} password autoComplete="new-password" hint="Entre 8 y 128 caracteres." error={passFields.newPassword} disabled={locked}/>
+      <AuthField label="Confirmar nueva contraseña" value={passwords.confirm} onChangeText={v => changePass('confirm', v)} password autoComplete="new-password" error={passFields.confirm} disabled={locked}/>
+      <AuthNotice>{passError}</AuthNotice>
+      <Button onPress={updatePassword} disabled={locked}>{busy === 'password' ? 'Actualizando…' : 'Cambiar contraseña'}</Button>
+    </View>
+    <AuthNotice>{logoutError}</AuthNotice>
+    <Button variant="secondary" onPress={() => run('logout', logout, setLogoutError)} disabled={locked}>{busy === 'logout' ? 'Cerrando…' : 'Cerrar sesión'}</Button>
   </ScreenContainer>
 }
 const styles = StyleSheet.create({
-  title: {
-    marginTop: 4,
-    marginBottom: 18,
-    color: colors.text,
-    fontFamily: fonts.displayBold,
-    fontSize: 32,
-    lineHeight: 38,
-    textAlign: 'center',
-  },
-  card: {
-    width: '100%',
-    paddingHorizontal: 22,
-    paddingTop: 34,
-    paddingBottom: 28,
-    alignItems: 'center',
-    borderRadius: 40,
-    backgroundColor: colors.primary,
-    ...shadows.card,
-  },
-  avatarWrapper: {
-    position: 'relative',
-    marginBottom: 8,
-  },
-  avatar: {
-    width: 110,
-    height: 110,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 4,
-    borderColor: colors.white,
-    borderRadius: radius.pill,
-    backgroundColor: '#d9d9d9',
-  },
-  avatarIcon: {
-    position: 'relative',
-    width: 62,
-    height: 62,
-  },
-  avatarHead: {
-    position: 'absolute',
-    top: 3,
-    left: 19,
-    width: 24,
-    height: 24,
-    borderWidth: 2,
-    borderColor: colors.text,
-    borderRadius: radius.pill,
-  },
-  avatarBody: {
-    position: 'absolute',
-    left: 5,
-    bottom: 4,
-    width: 52,
-    height: 27,
-    borderWidth: 2,
-    borderColor: colors.text,
-    borderBottomWidth: 0,
-    borderTopLeftRadius: 26,
-    borderTopRightRadius: 26,
-  },
-  cameraButton: {
-    position: 'absolute',
-    right: -2,
-    bottom: 2,
-    width: 36,
-    height: 36,
-    padding: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: colors.white,
-    borderRadius: radius.pill,
-    backgroundColor: colors.white,
-    shadowColor: colors.black,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 6,
-    elevation: 3,
-  },
-  cameraIcon: {
-    width: 22,
-    height: 22,
-    tintColor: colors.orange,
-  },
-  userName: {
-    marginTop: 6,
-    marginBottom: 20,
-    color: colors.white,
-    fontFamily: fonts.displayBold,
-    fontSize: 30,
-    lineHeight: 36,
-    textAlign: 'center',
-  },
-  form: {
-    width: '100%',
-    gap: 12,
-  },
-  zoneHelp: {
-    paddingHorizontal: 16,
-    marginTop: -5,
-    marginBottom: 4,
-    color: colors.white,
-    fontFamily: fonts.body,
-    fontSize: 12,
-    lineHeight: 17,
-    opacity: 0.9,
-  },
-  footer: {
-    width: '100%',
-    marginTop: 20,
-    alignItems: 'center',
-    gap: 12,
-  },
-  terms: {
-    color: colors.orange,
-    fontFamily: fonts.body,
-    fontSize: 13,
-    textDecorationLine: 'underline',
-  },
-  pressed: {
-    opacity: 0.82,
-    transform: [{ scale: 0.96 }],
-  },
+  page: { gap: 14, paddingBottom: 32 }, title: { color: colors.textDark, fontFamily: fonts.displayBold, fontSize: 30, textAlign: 'center' },
+  hero: { backgroundColor: colors.primary, borderRadius: 28, padding: 18, alignItems: 'center', gap: 7 }, avatar: { width: 64, height: 64, backgroundColor: colors.white, borderRadius: 32, alignItems: 'center', justifyContent: 'center' }, initial: { color: colors.textDark, fontFamily: fonts.displayBold, fontSize: 30 }, userName: { color: '#302e25', fontFamily: fonts.displayBold, fontSize: 23, textAlign: 'center' }, heroHint: { color: '#302e25', fontFamily: fonts.body, fontSize: 13 },
+  card: { backgroundColor: colors.white, borderRadius: 24, padding: 16, gap: 13, borderWidth: 1, borderColor: colors.border }, heading: { color: colors.textDark, fontFamily: fonts.displayBold, fontSize: 20 }, hint: { color: colors.text, fontFamily: fonts.body, fontSize: 12, lineHeight: 18 }, switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }, switchLabel: { flex: 1, color: colors.textDark, fontFamily: fonts.bodyMedium, fontSize: 14 },
 })
-
 export default AccountScreen

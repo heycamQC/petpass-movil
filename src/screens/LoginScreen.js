@@ -1,6 +1,9 @@
-﻿import { useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 
 import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
   Pressable,
   StyleSheet,
   Text,
@@ -11,12 +14,12 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import Button from '../components/Button'
-import FormField from '../components/FormField'
+import { AuthField, AuthNotice } from '../components/AuthFields'
+import { emailError, errorMessage } from '../utils/authForms'
 
 import {
   colors,
   fonts,
-  radius,
   shadows,
 } from '../theme'
 
@@ -25,6 +28,7 @@ function LoginScreen({ navigation }) {
   const { login,storageWarning } = useAuth()
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState('')
+  const [fields, setFields] = useState({})
   const pending=useRef(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] =
@@ -36,8 +40,11 @@ function LoginScreen({ navigation }) {
 
   const handleLogin = async () => {
     if(pending.current) return
-    pending.current=true;setBusy(true);setError('')
-    try {await login({email,password})} catch(e){setError(e.message || 'No se pudo iniciar sesión')}
+    const errors = { email: emailError(email), password: !password ? 'Introduce tu contraseña.' : '' }
+    setFields(errors); setError('')
+    if (errors.email || errors.password) return
+    pending.current=true;setBusy(true)
+    try {await login({email: email.trim(),password})} catch(e){setError(errorMessage(e, 'No se pudo iniciar sesión.'))}
     finally {pending.current=false;setBusy(false)}
   }
 
@@ -50,12 +57,19 @@ function LoginScreen({ navigation }) {
       <View style={styles.orangeBlob} />
       <View style={styles.blueBlob} />
 
-      <View
-        style={[
-          styles.wrapper,
-          compact && styles.wrapperCompact,
-        ]}
+      <KeyboardAvoidingView
+      style={styles.keyboardArea}
+      enabled={Platform.OS === 'ios'}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        showsVerticalScrollIndicator={false}
       >
+      <View style={styles.wrapper}>
         <View style={styles.brand}>
           <Text
             style={[
@@ -78,21 +92,12 @@ function LoginScreen({ navigation }) {
           </Text>
 
           <View style={styles.form}>
-            <FormField
-              value={email}
-              onChangeText={setEmail}
-              placeholder="Correo"
-              keyboardType="email-address"
-            />
+            <AuthField label="Correo electrónico" dark value={email} onChangeText={v => {setEmail(v);setFields(old => ({...old,email: ''}));setError('')}} placeholder="Correo" keyboardType="email-address" autoComplete="email" error={fields.email} disabled={busy}/>
 
-            <FormField
-              value={password}
-              onChangeText={setPassword}
-              placeholder="Contraseña"
-              secureTextEntry
-            />
+            <AuthField label="Contraseña" dark value={password} onChangeText={v => {setPassword(v);setFields(old => ({...old,password: ''}));setError('')}} placeholder="Contraseña" password autoComplete="current-password" error={fields.password} disabled={busy}/>
 
             <Pressable
+              disabled={busy}
               onPress={() => navigation.navigate('RecuperarContrasena')}
               style={styles.textAction}
             >
@@ -101,13 +106,14 @@ function LoginScreen({ navigation }) {
               </Text>
             </Pressable>
 
-            {!!error && <Text accessibilityRole="alert">{error}</Text>}
-            {!!storageWarning && <Text>{storageWarning}</Text>}
+            <AuthNotice>{error}</AuthNotice>
+            <AuthNotice type="info">{storageWarning}</AuthNotice>
             <Button onPress={handleLogin} disabled={busy}>
               {busy ? 'Ingresando…' : 'Iniciar sesión'}
             </Button>
 
             <Pressable
+              disabled={busy}
               onPress={() => navigation.navigate('RegistroTutor')}
               style={styles.registerAction}
             >
@@ -119,6 +125,8 @@ function LoginScreen({ navigation }) {
           </View>
         </View>
       </View>
+      </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   )
 }
@@ -126,12 +134,28 @@ function LoginScreen({ navigation }) {
 const styles = StyleSheet.create({
   page: {
     flex: 1,
-    paddingHorizontal: 24,
+    backgroundColor: colors.backgroundSoft,
+    overflow: 'hidden',
+  },
+  keyboardArea: {
+  flex: 1,
+  width: '100%',
+  },
+
+  scroll: {
+    flex: 1,
+    width: '100%',
+  },
+
+  scrollContent: {
+    flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    overflow: 'hidden',
-    backgroundColor: colors.backgroundSoft,
+    paddingHorizontal: 24,
+    paddingTop: 24,
+    paddingBottom: 32,
   },
+
   yellowBlob: {
     position: 'absolute',
     top: -85,

@@ -1,4 +1,4 @@
-﻿import {
+import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -8,6 +8,7 @@
 } from 'react-native'
 
 import ScreenContainer from '../components/ScreenContainer'
+import { AuthNotice } from '../components/AuthFields'
 
 import {
   colors,
@@ -35,15 +36,13 @@ function ForgotPasswordScreen({ navigation }) {
             ¿Olvidó su contraseña?
           </Text>
 
-          <Text style={styles.description}>
-            El envío de correo todavía no está habilitado. No se ha enviado ninguna solicitud. Si tienes acceso a tu cuenta, cambia la contraseña desde Mi Cuenta.
-          </Text>
+          <AuthNotice type="info">La recuperación por correo todavía no está disponible. No se ha enviado ninguna solicitud. Si tienes acceso a tu cuenta, cambia la contraseña desde Mi Cuenta.</AuthNotice>
 
           <Pressable
             onPress={() => navigation.goBack()}
           >
             <Text style={styles.back}>
-              Volver al LOGIN
+              Volver al inicio de sesión
             </Text>
           </Pressable>
 

@@ -1,4 +1,4 @@
-﻿import { useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 
 import {
   KeyboardAvoidingView,
@@ -10,7 +10,8 @@ import {
 } from 'react-native'
 
 import Button from '../components/Button'
-import FormField from '../components/FormField'
+import { AuthField, PhoneField, AuthNotice } from '../components/AuthFields'
+import { splitPhone, phoneValue, registerErrors, hasErrors, errorMessage } from '../utils/authForms'
 import ScreenContainer from '../components/ScreenContainer'
 
 import {
@@ -26,7 +27,7 @@ import { useAuth } from '../auth/AuthContext'
 const EMPTY_FORM = {
   name: '',
   email: '',
-  phone: '',
+  phone: splitPhone(),
   password: '',
   confirmPassword: '',
 }
@@ -34,6 +35,7 @@ const EMPTY_FORM = {
 function RegisterTutorScreen({ navigation }) {
   const [formData, setFormData] = useState(EMPTY_FORM)
   const [error, setError] = useState('')
+  const [fields, setFields] = useState({})
   const { register } = useAuth()
   const [busy,setBusy] = useState(false)
   const pending=useRef(false)
@@ -45,15 +47,17 @@ function RegisterTutorScreen({ navigation }) {
     }))
 
     setError('')
+    setFields(old => ({ ...old, [field === 'confirmPassword' ? 'confirm' : field]: '', ...(field === 'password' ? { confirm: '' } : {}) }))
   }
 
   async function handleSubmit() {
     if(pending.current) return
-    const {name,email,phone,password,confirmPassword}=formData
-    if(!name.trim() || !email.trim() || !phone.trim() || password.length<8 || password.length>128){setError('Completa los datos y una contraseña de 8 a 128 caracteres');return}
-    if(password!==confirmPassword){setError('Las contraseñas no coinciden');return}
-    pending.current=true;setBusy(true);setError('')
-    try {await register({name,email,phone,password})} catch(e){setError(e.message || 'No se pudo registrar')}
+    const errors = registerErrors(formData)
+    setFields(errors); setError('')
+    if (hasErrors(errors)) return
+    const { name, email, phone, password } = formData
+    pending.current=true;setBusy(true)
+    try {await register({name: name.trim(),email: email.trim(),phone: phoneValue(phone),password})} catch(e){setError(errorMessage(e, 'No se pudo registrar.'))}
     finally {pending.current=false;setBusy(false)}
   }
 
@@ -81,56 +85,19 @@ function RegisterTutorScreen({ navigation }) {
 
         <View style={styles.card}>
 
-          <FormField
-            label="Nombre completo *"
-            value={formData.name}
-            placeholder="Ej. Ana Pérez"
-            onChangeText={(v) => change('name', v)}
-          />
-
-          <FormField
-            label="Correo electrónico *"
-            value={formData.email}
-            keyboardType="email-address"
-            placeholder="ejemplo@correo.com"
-            onChangeText={(v) => change('email', v)}
-          />
-
-          <FormField
-            label="Teléfono / WhatsApp"
-            value={formData.phone}
-            keyboardType="phone-pad"
-            placeholder="+591 ..."
-            onChangeText={(v) => change('phone', v)}
-          />
-
-          <FormField
-            label="Contraseña *"
-            value={formData.password}
-            secureTextEntry
-            placeholder="Contraseña"
-            onChangeText={(v) => change('password', v)}
-          />
-
-          <FormField
-            label="Confirmar contraseña"
-            value={formData.confirmPassword}
-            secureTextEntry
-            placeholder="Repite tu contraseña"
-            onChangeText={(v) => change('confirmPassword', v)}
-          />
-
-          {!!error && (
-            <Text style={styles.error}>
-              {error}
-            </Text>
-          )}
+          <AuthField label="Nombre completo *" value={formData.name} onChangeText={v => change('name', v)} placeholder="Ej. Ana Pérez" error={fields.name} disabled={busy} maxLength={100}/>
+          <AuthField label="Correo electrónico *" value={formData.email} onChangeText={v => change('email', v)} keyboardType="email-address" autoComplete="email" placeholder="ejemplo@correo.com" error={fields.email} disabled={busy}/>
+          <PhoneField label="Teléfono / WhatsApp *" value={formData.phone} onChange={v => change('phone', v)} error={fields.phone} disabled={busy}/>
+          <AuthField label="Contraseña *" value={formData.password} onChangeText={v => change('password', v)} password autoComplete="new-password" hint="Entre 8 y 128 caracteres." error={fields.password} disabled={busy}/>
+          <AuthField label="Confirmar contraseña *" value={formData.confirmPassword} onChangeText={v => change('confirmPassword', v)} password autoComplete="new-password" error={fields.confirm} disabled={busy}/>
+          <AuthNotice>{error}</AuthNotice>
 
           <Button onPress={handleSubmit} disabled={busy}>
             {busy ? "Registrando…" : "Registrarme"}
           </Button>
 
           <Pressable
+            disabled={busy}
             onPress={() => navigation.goBack()}
           >
             <Text style={styles.back}>
