@@ -1,4 +1,6 @@
+﻿import { useRef } from 'react'
 import {
+  Alert,
   Modal,
   Pressable,
   StyleSheet,
@@ -16,37 +18,14 @@ import {
   spacing,
 } from '../theme'
 
+import { useAuth } from '../auth/AuthContext'
+
 const OPTIONS = [
-  {
-    id: 'home',
-    icon: 'home',
-    label: 'Inicio',
-    route: 'Home',
-  },
-  {
-    id: 'account',
-    icon: 'account',
-    label: 'Mi cuenta',
-    route: 'Cuenta',
-  },
-  {
-    id: 'pets',
-    icon: 'pets',
-    label: 'Mis mascotas',
-    route: 'Mascotas',
-  },
-  {
-    id: 'alerts',
-    icon: 'alerts',
-    label: 'Comunidad y alertas',
-    route: 'Alertas',
-  },
-  {
-    id: 'map',
-    icon: 'map',
-    label: 'Mapa Pet Friendly',
-    route: 'Mapa',
-  },
+  { id: 'home', icon: 'home', label: 'Inicio', route: 'Home' },
+  { id: 'account', icon: 'account', label: 'Mi cuenta', route: 'Cuenta' },
+  { id: 'pets', icon: 'pets', label: 'Mis mascotas', route: 'Mascotas' },
+  { id: 'alerts', icon: 'alerts', label: 'Comunidad y alertas', route: 'Alertas' },
+  { id: 'map', icon: 'map', label: 'Mapa Pet Friendly', route: 'Mapa' },
 ]
 
 const PET_ROUTES = [
@@ -62,11 +41,11 @@ function PetPassSideMenu({
   currentPetId,
   onClose,
 }) {
+  const { logout } = useAuth()
+  const logoutPending=useRef(false)
   function handleNavigate(targetRoute) {
     onClose()
 
-    // Desde una pantalla de mascota, regresar
-    // a su ficha conservando su ID.
     if (
       targetRoute === 'Mascotas' &&
       PET_ROUTES.includes(currentRoute)
@@ -86,15 +65,11 @@ function PetPassSideMenu({
     }
   }
 
-  function handleLogout() {
-    onClose()
-
-    navigation.reset({
-      index: 0,
-      routes: [
-        { name: 'Login' },
-      ],
-    })
+  async function handleLogout() {
+    if(logoutPending.current)return
+    logoutPending.current=true;onClose()
+    try {await logout()} catch(e){Alert.alert('No se pudo cerrar sesión',e.message || 'Reintenta')}
+    finally {logoutPending.current=false}
   }
 
   return (
@@ -109,7 +84,6 @@ function PetPassSideMenu({
           edges={['top', 'bottom']}
           style={styles.menu}
         >
-          {/* ENCABEZADO DEL MENÚ */}
           <View style={styles.header}>
             <View>
               <Text style={styles.eyebrow}>
@@ -136,7 +110,6 @@ function PetPassSideMenu({
             </Pressable>
           </View>
 
-          {/* OPCIONES DE NAVEGACIÓN */}
           <View style={styles.options}>
             {OPTIONS.map((item) => {
               const active =
@@ -193,7 +166,6 @@ function PetPassSideMenu({
             })}
           </View>
 
-          {/* CERRAR SESIÓN */}
           <View style={styles.footer}>
             <Pressable
               onPress={handleLogout}
@@ -217,7 +189,6 @@ function PetPassSideMenu({
           </View>
         </SafeAreaView>
 
-        {/* ÁREA EXTERIOR PARA CERRAR EL MENÚ */}
         <Pressable
           style={styles.backdrop}
           onPress={onClose}
@@ -234,7 +205,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: 'rgba(37, 36, 34, 0.48)',
   },
-
   menu: {
     width: '82%',
     maxWidth: 330,
@@ -244,11 +214,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.text,
     zIndex: 2,
   },
-
-  backdrop: {
-    flex: 1,
-  },
-
+  backdrop: { flex: 1 },
   header: {
     marginBottom: 30,
     flexDirection: 'row',
@@ -256,7 +222,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.md,
   },
-
   eyebrow: {
     marginBottom: 2,
     color: colors.accent,
@@ -264,14 +229,12 @@ const styles = StyleSheet.create({
     fontSize: 11,
     letterSpacing: 1.4,
   },
-
   title: {
     color: colors.white,
     fontFamily: fonts.displayExtraBold,
     fontSize: 27,
     lineHeight: 32,
   },
-
   close: {
     width: 38,
     height: 38,
@@ -280,21 +243,13 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: 'rgba(255,255,255,0.10)',
   },
-
-  closePressed: {
-    backgroundColor: 'rgba(255,255,255,0.16)',
-  },
-
+  closePressed: { backgroundColor: 'rgba(255,255,255,0.16)' },
   closeText: {
     color: colors.white,
     fontFamily: fonts.bodySemiBold,
     fontSize: 16,
   },
-
-  options: {
-    gap: spacing.sm,
-  },
-
+  options: { gap: spacing.sm },
   option: {
     width: '100%',
     minHeight: 52,
@@ -305,15 +260,8 @@ const styles = StyleSheet.create({
     gap: 14,
     borderRadius: 18,
   },
-
-  optionPressed: {
-    opacity: 0.82,
-  },
-
-  optionActive: {
-    backgroundColor: colors.primary,
-  },
-
+  optionPressed: { opacity: 0.82 },
+  optionActive: { backgroundColor: colors.primary },
   optionIcon: {
     width: 32,
     height: 32,
@@ -321,30 +269,23 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 10,
   },
-
-  optionIconActive: {
-    backgroundColor: 'rgba(255,255,255,0.10)',
-  },
-
+  optionIconActive: { backgroundColor: 'rgba(255,255,255,0.10)' },
   optionLabel: {
     flex: 1,
     color: 'rgba(255,255,255,0.88)',
     fontFamily: fonts.bodyMedium,
     fontSize: 14,
   },
-
   optionLabelActive: {
     color: colors.white,
     fontFamily: fonts.bodyBold,
   },
-
   footer: {
     marginTop: 'auto',
     paddingTop: 20,
     borderTopWidth: 1,
     borderTopColor: 'rgba(255,255,255,0.12)',
   },
-
   logout: {
     minHeight: 48,
     flexDirection: 'row',
@@ -356,11 +297,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     backgroundColor: 'rgba(223,109,65,0.08)',
   },
-
-  logoutPressed: {
-    backgroundColor: 'rgba(223,109,65,0.16)',
-  },
-
+  logoutPressed: { backgroundColor: 'rgba(223,109,65,0.16)' },
   logoutText: {
     color: '#f3a083',
     fontFamily: fonts.bodySemiBold,

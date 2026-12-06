@@ -1,6 +1,3 @@
-
-import { useState } from 'react'
-
 import {
   KeyboardAvoidingView,
   Platform,
@@ -10,9 +7,8 @@ import {
   View,
 } from 'react-native'
 
-import Button from '../components/Button'
-import FormField from '../components/FormField'
 import ScreenContainer from '../components/ScreenContainer'
+import { AuthNotice } from '../components/AuthFields'
 
 import {
   colors,
@@ -23,14 +19,6 @@ import {
 } from '../theme'
 
 function ForgotPasswordScreen({ navigation }) {
-  const [email, setEmail] = useState('')
-  const [sent, setSent] = useState(false)
-
-  function changeEmail(value) {
-    setEmail(value)
-    setSent(false)
-  }
-
   return (
     <KeyboardAvoidingView
       style={styles.keyboardContainer}
@@ -48,40 +36,13 @@ function ForgotPasswordScreen({ navigation }) {
             ¿Olvidó su contraseña?
           </Text>
 
-          <Text style={styles.description}>
-            Escribe tu dirección de correo electrónico
-            para preparar la solicitud de
-            restablecimiento de contraseña.
-          </Text>
-
-          <FormField
-            label="Correo electrónico"
-            value={email}
-            placeholder="Correo"
-            keyboardType="email-address"
-            onChangeText={changeEmail}
-          />
-
-          <Button
-            disabled={!email.trim()}
-            onPress={() => setSent(true)}
-          >
-            Continuar
-          </Button>
-
-          {sent && (
-            <Text style={styles.success}>
-              Solicitud preparada. El envío real se
-              conectará al backend. No se ha enviado
-              ningún correo.
-            </Text>
-          )}
+          <AuthNotice type="info">La recuperación por correo todavía no está disponible. No se ha enviado ninguna solicitud. Si tienes acceso a tu cuenta, cambia la contraseña desde Mi Cuenta.</AuthNotice>
 
           <Pressable
             onPress={() => navigation.goBack()}
           >
             <Text style={styles.back}>
-              Volver al LOGIN
+              Volver al inicio de sesión
             </Text>
           </Pressable>
 
@@ -93,19 +54,16 @@ function ForgotPasswordScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-
   keyboardContainer: {
     flex: 1,
     backgroundColor: colors.background,
   },
-
   container: {
     flexGrow: 1,
     justifyContent: 'center',
     paddingVertical: 30,
     paddingBottom: 80,
   },
-
   card: {
     backgroundColor: colors.accent,
     padding: spacing.lg,
@@ -113,21 +71,18 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     ...shadows.card,
   },
-
   brand: {
     fontFamily: fonts.displayBold,
     fontSize: 30,
     color: colors.textDark,
     textAlign: 'center',
   },
-
   title: {
     fontFamily: fonts.displayBold,
     color: colors.textDark,
     fontSize: 25,
     textAlign: 'center',
   },
-
   description: {
     fontFamily: fonts.body,
     color: colors.text,
@@ -135,7 +90,6 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     textAlign: 'center',
   },
-
   success: {
     fontFamily: fonts.bodyMedium,
     color: colors.success,
@@ -145,7 +99,6 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 14,
   },
-
   back: {
     textAlign: 'center',
     color: colors.textDark,
@@ -154,7 +107,6 @@ const styles = StyleSheet.create({
     textDecorationLine: 'underline',
     paddingVertical: 8,
   },
-
 })
 
 export default ForgotPasswordScreen
