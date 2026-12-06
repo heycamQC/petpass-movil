@@ -1,19 +1,9 @@
+﻿import { apiFetch } from '../utils/apiClient'
 import {
   useCallback,
   useEffect,
   useState,
 } from 'react'
-
-// PETPASS EC4 - CONEXION API PUBLICA
-//
-// Render Free puede tardar en iniciar
-// despues de un periodo de inactividad.
-//
-// 90000 ms = 90 segundos.
-//
-// Este tiempo es un limite maximo.
-// Si la API responde antes, continuamos
-// inmediatamente.
 
 const TIMEOUT_MS = 90000
 
@@ -28,7 +18,6 @@ function useApi(url) {
 
   const [refreshCount, setRefreshCount] = useState(0)
 
-  // Permite volver a consultar el mismo endpoint.
   const refetch = useCallback(() => {
     setRefreshCount((current) => current + 1)
   }, [])
@@ -40,7 +29,6 @@ function useApi(url) {
 
     const controller = new AbortController()
 
-    // Cuando no existe una URL valida para consultar.
     if (!url) {
       setData(null)
       setLoading(false)
@@ -58,9 +46,8 @@ function useApi(url) {
       setData(null)
 
       try {
-        // Realizar una unica peticion GET.
         const request = async () => {
-          const response = await fetch(url, {
+          const response = await apiFetch(url, {
             signal: controller.signal,
           })
 
@@ -72,7 +59,6 @@ function useApi(url) {
           }
         }
 
-        // Tiempo maximo para recibir la respuesta.
         const timeout = new Promise((_, reject) => {
           timeoutId = setTimeout(() => {
             timedOut = true
@@ -83,14 +69,11 @@ function useApi(url) {
           }, TIMEOUT_MS)
         })
 
-        // Continuar con la primera respuesta:
-        // resultado de la API o timeout.
         const { response, result } = await Promise.race([
           request(),
           timeout,
         ])
 
-        // Evitar actualizar una pantalla desmontada.
         if (!active) {
           return
         }
@@ -129,8 +112,6 @@ function useApi(url) {
 
     load()
 
-    // Cancelar cuando cambia la URL
-    // o se desmonta la pantalla.
     return () => {
       active = false
 

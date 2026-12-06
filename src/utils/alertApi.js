@@ -1,16 +1,15 @@
+﻿import { apiFetch } from './apiClient'
 import { API_URL } from '../config'
 
-const REQUEST_TIMEOUT_MS = 8000
+const REQUEST_TIMEOUT_MS = 90000
 
-// Contrato EC2: POST /api/alertas -> 201 con JSON; PUT /api/alertas/:id -> 200 con JSON.
-// Los GET siguen centralizados en useApi (creado en Parte 2).
 export async function sendAlertRequest(path, method, body) {
   const controller = new AbortController()
   const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
   let response
 
   try {
-    response = await fetch(`${API_URL}${path}`, {
+    response = await apiFetch(`${API_URL}${path}`, {
       method,
       signal: controller.signal,
       headers: { 'Content-Type': 'application/json' },

@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react'
+﻿import { useCallback, useRef } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { Image } from 'expo-image'
 import { useFocusEffect } from '@react-navigation/native'
@@ -23,13 +23,15 @@ function PawDecoration() {
   )
 }
 
+import { useAuth } from '../auth/AuthContext'
+
 function HomeScreen({ navigation }) {
+  const { user } = useAuth()
   const { data, loading, error, refetch } =
     useApi(`${API_URL}/api/mascotas`)
 
   const firstFocus = useRef(true)
 
-  // Actualizar mascotas al regresar a Inicio.
   useFocusEffect(
     useCallback(() => {
       if (firstFocus.current) {
@@ -52,7 +54,7 @@ function HomeScreen({ navigation }) {
     <ScreenContainer>
       <View style={styles.welcome}>
         <Text style={styles.welcomeTitle}>
-          Hola, Usuario!
+          Hola, {user.name}!
         </Text>
         <PawDecoration />
       </View>
@@ -61,6 +63,7 @@ function HomeScreen({ navigation }) {
         <Text style={styles.sectionTitle}>
           Mis Mascotas
         </Text>
+        <Text>La propiedad de mascotas se habilitará al completar la Parte 4 de ECM.</Text>
 
         {loading ? (
           <View style={styles.emptyCard}>
@@ -217,15 +220,11 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     backgroundColor: '#EFEFEA',
     shadowColor: colors.black,
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.03,
     shadowRadius: 8,
     elevation: 1,
   },
-
   welcomeTitle: {
     maxWidth: '70%',
     color: '#333333',
@@ -234,7 +233,6 @@ const styles = StyleSheet.create({
     lineHeight: 34,
     zIndex: 2,
   },
-
   paw: {
     position: 'absolute',
     right: 0,
@@ -243,7 +241,6 @@ const styles = StyleSheet.create({
     height: 115,
     opacity: 0.85,
   },
-
   pawToe: {
     position: 'absolute',
     width: 27,
@@ -251,27 +248,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: '#C2C095',
   },
-
-  toe1: {
-    left: 2,
-    top: 29,
-  },
-
-  toe2: {
-    left: 32,
-    top: 5,
-  },
-
-  toe3: {
-    right: 27,
-    top: 15,
-  },
-
-  toe4: {
-    right: 0,
-    top: 42,
-  },
-
+  toe1: { left: 2, top: 29 },
+  toe2: { left: 32, top: 5 },
+  toe3: { right: 27, top: 15 },
+  toe4: { right: 0, top: 42 },
   pawPad: {
     position: 'absolute',
     left: 31,
@@ -282,17 +262,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#C2C095',
     transform: [{ rotate: '-4deg' }],
   },
-
-  section: {
-    gap: spacing.md,
-  },
-
+  section: { gap: spacing.md },
   sectionTitle: {
     color: '#E16E42',
     fontFamily: fonts.displayBold,
     fontSize: 22,
   },
-
   emptyCard: {
     width: '100%',
     alignItems: 'center',
@@ -304,18 +279,13 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     backgroundColor: colors.surface,
   },
-
-  emptyIcon: {
-    fontSize: 38,
-  },
-
+  emptyIcon: { fontSize: 38 },
   emptyTitle: {
     color: '#333333',
     fontFamily: fonts.displayBold,
     fontSize: 19,
     textAlign: 'center',
   },
-
   emptyText: {
     maxWidth: 320,
     color: '#6B7280',
@@ -324,7 +294,6 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     textAlign: 'center',
   },
-
   petAction: {
     width: '100%',
     minHeight: 76,
@@ -337,12 +306,10 @@ const styles = StyleSheet.create({
     backgroundColor: '#E16E42',
     ...shadows.orange,
   },
-
   petActionPressed: {
     transform: [{ scale: 0.98 }],
     opacity: 0.92,
   },
-
   petActionIcon: {
     width: 40,
     height: 40,
@@ -352,7 +319,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: colors.white,
   },
-
   plus: {
     marginTop: -2,
     color: '#E16E42',
@@ -360,11 +326,7 @@ const styles = StyleSheet.create({
     fontSize: 29,
     lineHeight: 32,
   },
-
-  petActionText: {
-    flex: 1,
-  },
-
+  petActionText: { flex: 1 },
   petActionTitle: {
     marginBottom: 2,
     color: colors.white,
@@ -372,14 +334,12 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 19,
   },
-
   petActionSubtitle: {
     color: colors.white,
     fontFamily: fonts.body,
     fontSize: 12,
     opacity: 0.95,
   },
-
   lostBadge: {
     alignSelf: 'flex-start',
     backgroundColor: '#FDE8E5',
@@ -390,23 +350,17 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     marginTop: 4,
   },
-
   lostBadgeText: {
     color: '#A73A2D',
     fontFamily: fonts.bodySemiBold,
     fontSize: 11,
   },
-
-  petList: {
-    gap: 12,
-  },
-
+  petList: { gap: 12 },
   listHint: {
     color: colors.muted,
     fontFamily: fonts.body,
     fontSize: 13,
   },
-
   petItem: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -418,7 +372,6 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     ...shadows.soft,
   },
-
   petThumb: {
     width: 68,
     height: 68,
@@ -428,33 +381,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.accent,
   },
-
-  petThumbImage: {
-    width: '100%',
-    height: '100%',
-  },
-
-  petThumbEmoji: {
-    fontSize: 30,
-  },
-
-  petItemText: {
-    flex: 1,
-    gap: 2,
-  },
-
+  petThumbImage: { width: '100%', height: '100%' },
+  petThumbEmoji: { fontSize: 30 },
+  petItemText: { flex: 1, gap: 2 },
   petItemName: {
     color: colors.textDark,
     fontFamily: fonts.displayBold,
     fontSize: 17,
   },
-
   petItemMeta: {
     color: colors.muted,
     fontFamily: fonts.body,
     fontSize: 12,
   },
-
   petItemLink: {
     color: colors.orange,
     fontFamily: fonts.bodySemiBold,

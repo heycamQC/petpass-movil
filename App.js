@@ -1,4 +1,4 @@
-import {
+﻿import {
   ActivityIndicator,
   StyleSheet,
   View,
@@ -15,6 +15,7 @@ import { MuseoModerno_600SemiBold } from '@expo-google-fonts/museomoderno/600Sem
 import { MuseoModerno_700Bold } from '@expo-google-fonts/museomoderno/700Bold'
 import { MuseoModerno_800ExtraBold } from '@expo-google-fonts/museomoderno/800ExtraBold'
 
+import AuthProvider from './src/auth/AuthProvider'
 import AppNavigator from './src/navigation/AppNavigator'
 import { colors } from './src/theme'
 
@@ -40,7 +41,7 @@ export default function App() {
     )
   }
 
-  return <AppNavigator />
+  return <AuthProvider><AppNavigator /></AuthProvider>
 }
 
 const styles = StyleSheet.create({

@@ -1,5 +1,4 @@
-
-import { useState } from 'react'
+﻿import { useRef, useState } from 'react'
 
 import {
   KeyboardAvoidingView,
@@ -22,6 +21,8 @@ import {
   spacing,
 } from '../theme'
 
+import { useAuth } from '../auth/AuthContext'
+
 const EMPTY_FORM = {
   name: '',
   email: '',
@@ -33,7 +34,9 @@ const EMPTY_FORM = {
 function RegisterTutorScreen({ navigation }) {
   const [formData, setFormData] = useState(EMPTY_FORM)
   const [error, setError] = useState('')
-  const [validated, setValidated] = useState(false)
+  const { register } = useAuth()
+  const [busy,setBusy] = useState(false)
+  const pending=useRef(false)
 
   function change(field, value) {
     setFormData((old) => ({
@@ -42,37 +45,16 @@ function RegisterTutorScreen({ navigation }) {
     }))
 
     setError('')
-    setValidated(false)
   }
 
-  function handleSubmit() {
-    const {
-      name,
-      email,
-      password,
-      confirmPassword,
-    } = formData
-
-    if (
-      !name.trim() ||
-      !email.trim() ||
-      !password.trim()
-    ) {
-      setError('Por favor completa los campos obligatorios.')
-      return
-    }
-
-    if (
-      confirmPassword &&
-      password !== confirmPassword
-    ) {
-      setError('Las contraseñas no coinciden.')
-      return
-    }
-
-    // Solo validacion local.
-    // No crea cuentas ni guarda contrasenas.
-    setValidated(true)
+  async function handleSubmit() {
+    if(pending.current) return
+    const {name,email,phone,password,confirmPassword}=formData
+    if(!name.trim() || !email.trim() || !phone.trim() || password.length<8 || password.length>128){setError('Completa los datos y una contraseña de 8 a 128 caracteres');return}
+    if(password!==confirmPassword){setError('Las contraseñas no coinciden');return}
+    pending.current=true;setBusy(true);setError('')
+    try {await register({name,email,phone,password})} catch(e){setError(e.message || 'No se pudo registrar')}
+    finally {pending.current=false;setBusy(false)}
   }
 
   return (
@@ -144,33 +126,9 @@ function RegisterTutorScreen({ navigation }) {
             </Text>
           )}
 
-          <Button onPress={handleSubmit}>
-            Registrarme
+          <Button onPress={handleSubmit} disabled={busy}>
+            {busy ? "Registrando…" : "Registrarme"}
           </Button>
-
-          {validated && (
-            <View style={styles.notice}>
-
-              <Text style={styles.noticeText}>
-                Formulario validado. Esta versión no crea
-                cuentas reales ni guarda contraseñas en
-                el servidor.
-              </Text>
-
-              <Button
-                variant="secondary"
-                onPress={() =>
-                  navigation.reset({
-                    index: 0,
-                    routes: [{ name: 'Home' }],
-                  })
-                }
-              >
-                Continuar a PetPass
-              </Button>
-
-            </View>
-          )}
 
           <Pressable
             onPress={() => navigation.goBack()}
@@ -187,43 +145,36 @@ function RegisterTutorScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-
   keyboardContainer: {
     flex: 1,
     backgroundColor: colors.background,
   },
-
   scrollContent: {
     flexGrow: 1,
     paddingBottom: 80,
   },
-
   header: {
     alignItems: 'center',
     gap: 8,
     marginBottom: 20,
   },
-
   brand: {
     color: colors.primaryDark,
     fontFamily: fonts.displayBold,
     fontSize: 30,
   },
-
   title: {
     color: colors.textDark,
     fontFamily: fonts.displayBold,
     fontSize: 27,
     textAlign: 'center',
   },
-
   subtitle: {
     color: colors.muted,
     fontFamily: fonts.body,
     fontSize: 13,
     textAlign: 'center',
   },
-
   card: {
     gap: spacing.md,
     borderRadius: radius.lg,
@@ -231,27 +182,23 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accent,
     ...shadows.soft,
   },
-
   error: {
     color: colors.danger,
     fontFamily: fonts.bodySemiBold,
     fontSize: 13,
   },
-
   notice: {
     padding: 12,
     gap: 12,
     backgroundColor: colors.white,
     borderRadius: radius.sm,
   },
-
   noticeText: {
     color: colors.text,
     fontFamily: fonts.bodyMedium,
     fontSize: 12,
     lineHeight: 19,
   },
-
   back: {
     color: colors.textDark,
     fontFamily: fonts.bodySemiBold,
@@ -260,7 +207,6 @@ const styles = StyleSheet.create({
     textDecorationLine: 'underline',
     paddingVertical: 8,
   },
-
 })
 
 export default RegisterTutorScreen

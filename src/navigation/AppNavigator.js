@@ -1,3 +1,6 @@
+﻿import { ActivityIndicator, Text, View } from 'react-native'
+import Button from '../components/Button'
+import { useAuth } from '../auth/AuthContext'
 import { NavigationContainer } from '@react-navigation/native'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
 
@@ -41,10 +44,13 @@ function MainRoute({
 }
 
 function AppNavigator() {
+  const { user,status,retry } = useAuth()
+  if (status === 'loading') return <View style={{flex:1,justifyContent:'center'}}><ActivityIndicator /></View>
+  if (status === 'offline') return <View style={{flex:1,justifyContent:'center',padding:24,gap:16}}><Text>No se pudo validar tu sesión. Comprueba la conexión.</Text><Button onPress={retry}>Reintentar</Button></View>
   return (
     <NavigationContainer>
       <Stack.Navigator
-        initialRouteName="Onboarding"
+        initialRouteName={user ? "Home" : "Onboarding"}
         screenOptions={{
           headerShown: false,
           contentStyle: {
@@ -52,24 +58,12 @@ function AppNavigator() {
           },
         }}
       >
-        <Stack.Screen
-          name="Onboarding"
-          component={OnboardingScreen}
-        />
-
-        <Stack.Screen
-          name="Login"
-          component={LoginScreen}
-        />
-        <Stack.Screen
-          name="RecuperarContrasena"
-          component={ForgotPasswordScreen}
-        />
-        <Stack.Screen
-          name="RegistroTutor"
-          component={RegisterTutorScreen}
-        />
-
+        {!user ? <Stack.Group navigationKey="guest">
+          <Stack.Screen name="Login" component={LoginScreen} />
+          <Stack.Screen name="Onboarding" component={OnboardingScreen} />
+          <Stack.Screen name="RecuperarContrasena" component={ForgotPasswordScreen} />
+          <Stack.Screen name="RegistroTutor" component={RegisterTutorScreen} />
+        </Stack.Group> : <Stack.Group navigationKey="private">
         <Stack.Screen name="Home">
           {(props) => (
             <MainRoute
@@ -136,15 +130,6 @@ function AppNavigator() {
           )}
         </Stack.Screen>
 
-        <Stack.Screen
-          name="EscanearQR"
-          component={QRScannerScreen}
-        />
-        <Stack.Screen
-          name="PerfilPublico"
-          component={PublicPetProfileScreen}
-        />
-
         <Stack.Screen name="Alertas">
           {(props) => (
             <MainRoute
@@ -177,6 +162,18 @@ function AppNavigator() {
             </MainRoute>
           )}
         </Stack.Screen>
+        </Stack.Group>}
+        <Stack.Group navigationKey={user ? "public-signed-in" : "public-guest"}>
+        <Stack.Screen
+          name="EscanearQR"
+          component={QRScannerScreen}
+        />
+        <Stack.Screen
+          name="PerfilPublico"
+          component={PublicPetProfileScreen}
+        />
+
+        </Stack.Group>
       </Stack.Navigator>
     </NavigationContainer>
   )
