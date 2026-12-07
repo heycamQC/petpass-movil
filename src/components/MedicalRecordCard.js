@@ -8,6 +8,7 @@ import {
 } from 'react-native'
 
 import { colors, fonts, shadows } from '../theme'
+import Svg, { Path } from 'react-native-svg'
 
 const VARIANTS = {
   vaccine: {
@@ -77,6 +78,8 @@ function MedicalRecordCard({
   description,
   type = 'vaccine',
   onEdit,
+  onDelete,
+  disabled = false,
 }) {
   const [expanded, setExpanded] = useState(false)
 
@@ -132,6 +135,7 @@ function MedicalRecordCard({
         {!!onEdit && (
           <Pressable
             onPress={onEdit}
+            disabled={disabled}
             accessibilityRole="button"
             accessibilityLabel={`Editar ${title}`}
             style={({ pressed }) => [
@@ -191,6 +195,11 @@ function MedicalRecordCard({
 
         </View>
       )}
+
+      {!!onDelete && <Pressable accessibilityRole="button" accessibilityLabel={`Eliminar ${title}`} disabled={disabled} onPress={onDelete} style={({pressed})=>[styles.deleteAction, pressed && styles.pressed]}>
+        <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="#963F20" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><Path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></Svg>
+        <Text style={styles.deleteText}>Eliminar</Text>
+      </Pressable>}
 
     </View>
   )
@@ -257,6 +266,9 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 12,
   },
+
+  deleteAction: { flexDirection: 'row', alignSelf: 'flex-end', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 6 },
+  deleteText: { color: '#963F20', fontFamily: fonts.bodySemiBold, fontSize: 12 },
 
   edit: {
     width: 34,

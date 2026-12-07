@@ -7,7 +7,9 @@ import {
 } from 'react'
 
 import { useFocusEffect } from '@react-navigation/native'
+import Svg, { Path, Rect } from 'react-native-svg'
 import {
+  Alert,
   Pressable,
   StyleSheet,
   Text,
@@ -35,9 +37,9 @@ import {
 
 // Los tipos que acepta la API actual.
 const FILTERS = [
-  { id: 'vaccine', label: 'Vacunas' },
-  { id: 'deworming', label: 'Desparasitación' },
-  { id: 'consultation', label: 'Consultas' },
+  { id: 'vaccine', label: 'Vacunas', background: '#D7D798', ink: '#59552C' },
+  { id: 'deworming', label: 'Desparasitación', background: '#F8BBA8', ink: '#963F20' },
+  { id: 'consultation', label: 'Consultas', background: '#FBE4B7', ink: '#796226' },
 ]
 
 const EMPTY_FORM = {
@@ -141,6 +143,11 @@ function MedicalHistoryScreen({ navigation, route }) {
     [data, activeFilter]
   )
 
+  const now = new Date()
+  const today = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`
+  const nextControls = records.filter(r => isValidISODate(r.nextDate) && r.nextDate >= today).sort((a,b) => a.nextDate.localeCompare(b.nextDate))
+  async function remove(record){if(savingLock.current)return;savingLock.current=true;setSaving(true);setFormError('');try{await sendMedicalRequest(`/api/historial/${record.id}`,'DELETE');refetch()}catch(err){setFormError(err.message)}finally{savingLock.current=false;setSaving(false)}}
+  function confirmRemove(record){Alert.alert('Eliminar registro',`¿Eliminar ${record.title}?`,[{text:'Cancelar',style:'cancel'},{text:'Eliminar',style:'destructive',onPress:()=>remove(record)}])}
   const activeFilterLabel =
     FILTERS.find(
       (filter) => filter.id === activeFilter
@@ -231,6 +238,11 @@ function MedicalHistoryScreen({ navigation, route }) {
       setFormError(
         'Selecciona una próxima fecha válida.'
       )
+      return
+    }
+
+    if (nextDate && nextDate < date) {
+      setFormError('La próxima fecha no puede ser anterior a la fecha del registro.')
       return
     }
 
@@ -373,8 +385,8 @@ function MedicalHistoryScreen({ navigation, route }) {
                 styles.filterButton,
                 filter.id === 'deworming' &&
                   styles.filterButtonWide,
-                active &&
-                  styles.filterButtonActive,
+                { borderColor: filter.ink },
+                active && { backgroundColor: filter.background },
                 pressed && styles.pressed,
               ]}
             >
@@ -384,8 +396,7 @@ function MedicalHistoryScreen({ navigation, route }) {
                 minimumFontScale={0.75}
                 style={[
                   styles.filterText,
-                  active &&
-                    styles.filterTextActive,
+                  { color: filter.ink },
                 ]}
               >
                 {filter.label}
@@ -415,10 +426,11 @@ function MedicalHistoryScreen({ navigation, route }) {
           accessibilityLabel="Agregar registro médico"
           style={({ pressed }) => [
             styles.addButton,
+            {backgroundColor: FILTERS.find(f=>f.id===activeFilter)?.background || colors.accent},
             pressed && styles.pressed,
           ]}
         >
-          <Text style={styles.addSymbol}>
+          <Text style={[styles.addSymbol, {color: FILTERS.find(f=>f.id===activeFilter)?.ink || colors.textDark}]}>
             +
           </Text>
         </Pressable>
@@ -509,6 +521,15 @@ function MedicalHistoryScreen({ navigation, route }) {
         </View>
       )}
 
+      {!medicalFormOpen&&!!formError&&<Message error={formError}/>}
+      {!medicalFormOpen && nextControls.length > 0 && (() => {
+        const next = nextControls[0]
+        const palette = FILTERS.find(f => f.id === next.type) || FILTERS[0]
+        return <View style={[styles.nextControl, {borderLeftColor: palette.ink}]}>
+          <View style={[styles.nextIcon, {backgroundColor: palette.background}]}><Svg width={23} height={23} viewBox="0 0 24 24" stroke={palette.ink} strokeWidth={1.8} fill="none" strokeLinecap="round"><Rect x={3} y={5} width={18} height={16} rx={3}/><Path d="M7 3v4M17 3v4M3 10h18M8 15h3M14 15h2"/></Svg></View>
+          <View style={styles.nextBody}><Text style={styles.nextLabel}>Próximo control</Text><Text style={styles.nextTitle}>{next.title}</Text><Text style={[styles.nextDate, {color: palette.ink}]}>{displayDate(next.nextDate)} · {palette.label}</Text></View>
+        </View>
+      })()}
       {/* Registros existentes */}
       {!medicalFormOpen && (
         <View style={styles.records}>
@@ -523,6 +544,8 @@ function MedicalHistoryScreen({ navigation, route }) {
                 place={record.place}
                 description={record.description}
                 onEdit={() => handleEdit(record)}
+                onDelete={() => confirmRemove(record)}
+                disabled={saving}
               />
             ))
           ) : (
@@ -647,6 +670,12 @@ const styles = StyleSheet.create({
     lineHeight: 32,
   },
 
+  nextControl: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 18, borderLeftWidth: 4, backgroundColor: colors.surface, marginBottom: 16, ...shadows.soft },
+  nextIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  nextBody: { flex: 1, minWidth: 0, gap: 2 },
+  nextLabel: { color: colors.muted, fontFamily: fonts.bodyMedium, fontSize: 11 },
+  nextTitle: { color: colors.textDark, fontFamily: fonts.bodySemiBold, fontSize: 14 },
+  nextDate: { fontFamily: fonts.bodyMedium, fontSize: 12 },
   records: {
     gap: 14,
   },

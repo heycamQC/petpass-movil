@@ -1,10 +1,10 @@
 import { Linking } from 'react-native'
 
-// EC2 NO guarda latitude/longitude. `position` son porcentajes del SVG.
-// Por tanto, Maps realiza una BÚSQUEDA POR TEXTO, no ubicación exacta.
+// Solo las coordenadas verificadas generan una ruta; los demás lugares usan búsqueda por texto.
 
 export function getPlaceMapsSearchUrl(place) {
   if (!place) return null
+  if ((place.locationVerified === true || place.locationVerified === 1) && Number.isFinite(place.latitude) && Number.isFinite(place.longitude) && Math.abs(place.latitude) <= 90 && Math.abs(place.longitude) <= 180 && !(place.latitude === 0 && place.longitude === 0)) return `https://www.google.com/maps/dir/?api=1&destination=${place.latitude},${place.longitude}`
 
   const parts = [place.name, place.address]
     .map((value) =>

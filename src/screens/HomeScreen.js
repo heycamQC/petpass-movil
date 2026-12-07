@@ -63,7 +63,9 @@ function HomeScreen({ navigation }) {
         <Text style={styles.sectionTitle}>
           Mis Mascotas
         </Text>
-        <Text>La propiedad de mascotas se habilitará al completar la Parte 4 de ECM.</Text>
+        <Text style={styles.sectionDescription}>
+          Consulta y administra las mascotas de tu cuenta.
+        </Text>
 
         {loading ? (
           <View style={styles.emptyCard}>
@@ -293,6 +295,12 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 20,
     textAlign: 'center',
+  },
+  sectionDescription: {
+    color: '#404652',
+    fontFamily: fonts.body,
+    fontSize: 13,
+    lineHeight: 20,
   },
   petAction: {
     width: '100%',

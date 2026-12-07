@@ -1,4 +1,4 @@
-﻿import { apiFetch } from './apiClient'
+import { apiFetch } from './apiClient'
 import { API_URL } from '../config'
 
 const REQUEST_TIMEOUT_MS = 90000
@@ -24,6 +24,7 @@ export async function sendAlertRequest(path, method, body) {
     clearTimeout(timeoutId)
   }
 
+  if (response.status === 204 && response.ok) return null
   let result
   try {
     result = await response.json()
