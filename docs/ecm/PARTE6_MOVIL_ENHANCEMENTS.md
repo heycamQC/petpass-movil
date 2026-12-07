@@ -1,10 +1,14 @@
 # ECM Parte 6 — Mejoras funcionales y nativas móvil
 
 **Proyecto:** PetPass La Paz · IMU-324
+
 **Responsable:** Heidy
+
 **Fecha de corte:** 7 de diciembre de 2026
+
 **Repositorio:** [petpass-movil](https://github.com/heycamQC/petpass-movil)
-**Estado:** implementación local terminada; auditoría de cambios y 64 comprobaciones adicionales aprobadas. Commit, revisión de casos originales pendientes y PR/merge aún no realizados.
+
+**Estado:** implementación terminada y publicada en PR #23; 80/80 comprobaciones complementarias y de regresión aprobadas. Actualización documental previa a revisión y merge; merge todavía no realizado.
 
 ## 1. Trazabilidad y entorno
 
@@ -20,7 +24,9 @@
 | Plataforma de prueba | Android, Expo Go; Chrome móvil para perfil público |
 | API y web | Express/SQLite y Vite en red local, configuración mediante `.env.local` |
 | Datos | Cuentas y alertas de prueba; base local compartida con web |
-| Commit P6 / PR / merge | Pendientes; no se ha creado ni publicado en este corte |
+| Commit de implementación P6 | `e84f27ef938fdc4e0d6b45957a8b0ca078a36576` (7/12/2026, 06:05:44 -0400); push verificado |
+| PR P6 | [#23](https://github.com/heycamQC/petpass-movil/pull/23); reportado creado; base prevista `integration/ecm`, compare `feat/ecm-mobile-enhancements`; confirmar en GitHub |
+| Commit documental / merge | Pendientes en este corte; registrar SHA real posteriormente |
 
 La API y web de referencia se registran según la auditoría previa y la guía V1.1; no se volvió a obtener su SHA durante el último control exclusivamente móvil. No se incluyen contraseñas, tokens, coordenadas reales ni datos personales. Las direcciones LAN son parámetros locales, no destinos de producción.
 
@@ -61,7 +67,7 @@ Los paquetes de trabajo fueron `ECM_CODIGO_PARTE_6_HEIDY_MOVIL_MEJORAS_V1_1.zip`
 | `package.json` | `expo-sharing` ~58.0.24 y `react-native-view-shot` 6.1.1. |
 | `package-lock.json` | Resolución de nuevas dependencias. |
 
-`eas.json` no cambió. No se modificó backend, web ni sus despliegues desde esta rama. El documento de cierre se agrega como archivo número 22.
+`eas.json` no cambió. No se modificó backend, web ni sus despliegues desde esta rama. El documento de cierre se agregó como archivo número 22. El commit de implementación registró 22 archivos, 921 inserciones y 384 eliminaciones; el árbol local estaba limpio y el SHA remoto coincidió con HEAD después del push. Esta revisión posterior solo actualiza la documentación.
 
 ### 3.1 Contrato de autorización y privacidad
 
@@ -98,40 +104,40 @@ La tarjeta se captura con `captureRef` de `react-native-view-shot` y se comparte
 
 ## 5. Matriz original de aceptación (guía V1.1)
 
-Se conservan los 26 identificadores y alcance de la guía. **PASA PARCIAL** significa que existe evidencia de un subconjunto; **NO PROBADO** significa que no hay evidencia individual suficiente en este corte, no que la función falle. El reporte general de conformidad funcional no sustituye los subcasos específicos. Completar los casos P0 antes de aprobar el merge, y consolidar pruebas cruzadas en I-02. No sumar esta tabla a las 64 comprobaciones adicionales como si fueran pruebas independientes.
+Se conservan los 26 identificadores y alcance de la guía. **PASA PARCIAL** significa que existe evidencia de un subconjunto; **NO PROBADO** significa que no hay evidencia individual suficiente en este corte, no que la función falle. El reporte general de conformidad funcional no sustituye los subcasos específicos. Los bloques prioritarios posteriores al PR se incorporan a continuación; conservar pendientes los subcasos que no se individualizaron y verificar los criterios P0 restantes si corresponde antes de aprobar el merge. No sumar esta tabla a las 80 comprobaciones acumuladas como si fueran pruebas independientes.
 
 | ID | Acción original | Estado al corte | Evidencia / pendiente |
 |---|---|---|---|
-| M6-01 | Registro/login/me/logout, persistencia y cambio clave | PASA PARCIAL | Bloque A y registro/login de dos cuentas reportados; cambio clave y revocación no individualizados. |
+| M6-01 | Registro/login/me/logout, persistencia y cambio clave | PASA PARCIAL | Bloque A aprobado; registro/login, persistencia, cambio de contraseña (anterior rechazada) y logout sin datos previos aprobados en regresión final. Revocación de otras sesiones y comprobación HTTP /me no individualizadas. |
 | M6-02 | Dos cuentas, Home/Mascotas y URL/ID ajeno | PASA | A ve sus mascotas, B no las ve; GET privado 200/404/401 según sesión. Escrituras ajenas rechazadas. |
 | M6-03 | Crear/editar/borrar mascota; SQLite y consulta web | PASA | Alta y borrado móvil, edición web; datos compartidos verificados al actualizar. Sin inspección directa nueva del archivo SQLite. |
 | M6-04 | Galería/cámara, permiso, cancelar, foto grande | PASA PARCIAL | UI de foto aprobada; faltan pruebas explícitas de permiso/cancelación/compresión. |
 | M6-05 | Editar sin tocar foto, cambiar y quitar | PASA PARCIAL | Selector compacto aprobado; persistencia de los tres escenarios no individualizada. |
-| M6-06 | Carnet tutor real y QR UUID, mismo enlace web | PASA PARCIAL | QR exportado y perfil público reportados; cotejar UUID/enlace exacto web-móvil. |
-| M6-07 | Escanear QR web y móvil desde invitado | PASA PARCIAL | Escáner y perfil público aprobados; falta desglose explícito de ambos orígenes sin sesión. |
-| M6-08 | QR antiguo/externo/inexistente | NO PROBADO | Falta prueba explícita de rechazo/404. |
-| M6-09 | Vista pública nativa y navegador sin consentimientos | PASA PARCIAL | Captura de navegador con contacto oculto; falta evidencia específica de vista nativa y ausencia de datos privados. |
-| M6-10 | Autorizar contacto desde web y reabrir perfil | PASA PARCIAL | Captura de perfil con contacto habilitado y prueba GPS; origen del cambio de consentimiento no individualizado. |
-| M6-11 | Llamada/WhatsApp, ausencia de app o permiso | PASA PARCIAL | WhatsApp preparado con GPS; marcador y ausencia de app/permiso no individualizados. |
+| M6-06 | Carnet tutor real y QR UUID, mismo enlace web | PASA | Mismo enlace público UUID web-móvil reportado; carnet y QR exportado aprobados. Identidad del tutor real según pruebas generales; no se aportó captura comparativa adicional. |
+| M6-07 | Escanear QR web y móvil desde invitado | PASA | QR web y móvil abren el perfil público sin iniciar sesión; ambos orígenes aprobados individualmente. |
+| M6-08 | QR antiguo/externo/inexistente | PASA PARCIAL | QR externo rechazado; subcaso agrupado de QR antiguo numérico o UUID inexistente aprobado sin distinguir ambos escenarios individualmente. |
+| M6-09 | Vista pública nativa y navegador sin consentimientos | PASA PARCIAL | Desactivar consentimiento oculta nombre, teléfono y acciones según corresponda, aprobado; navegador observado. Vista nativa y revisión de todos los campos privados no individualizadas. |
+| M6-10 | Autorizar contacto desde web y reabrir perfil | PASA | Activar consentimientos desde web y actualizar perfil público reportado satisfactorio. |
+| M6-11 | Llamada/WhatsApp, ausencia de app o permiso | PASA PARCIAL | Marcador con número correcto y WhatsApp con mensaje preparado, sin envío, aprobados. Escenario de aplicación no instalada o permiso de contacto denegado no individualizado. |
 | M6-12 | GPS concedido, Maps y WhatsApp | PASA PARCIAL | GPS del mapa nativo reportado y 6/6 en navegador con excepción temporal; falta desglose del flujo de perfil nativo y HTTPS definitivo. |
-| M6-13 | GPS denegado, continuar llamada/chat | NO PROBADO | Falta caso explícito de permiso denegado. |
+| M6-13 | GPS denegado, continuar llamada/chat | PASA | GPS denegado: mensaje comprensible y llamada/chat siguen disponibles, aprobado. |
 | M6-14 | Compartir enlace del carnet, cancelar | PASA PARCIAL | Compartir enlace aprobado (PNG-08); cancelación de PNG aprobada, no se individualizó cancelación de enlace. |
 | M6-15 | Historial POST/PUT, filtros, próxima fecha | PASA PARCIAL | Filtros y próximo control aprobados; alta de vacuna temporal comprobada por GET; edición propia y fecha inválida no individualizadas. |
 | M6-16 | Eliminar historial y recargar web | PASA PARCIAL | Acción integrada aprobada; DELETE de registro propio retorna 204; falta evidencia específica de recarga del historial en web. |
 | M6-17 | Alertas tipos/zona y Mis alertas | PASA PARCIAL | Filtro de autoría aprobado con A/B; tipos y zonas completos no individualizados. |
 | M6-18 | A edita/resuelve/reactiva/elimina; B no puede | PASA PARCIAL | 9/9 UI y 7/7 HTTP, incluidas edición/eliminación ajena 404 y eliminación propia 204; reactivación por autor no individualizada. |
-| M6-19 | Dos pérdidas activas; resolver una y borrar otra | NO PROBADO | Falta prueba del estado derivado lost/normal. |
+| M6-19 | Dos pérdidas activas; resolver una y borrar otra | PASA | Dos alertas de pérdida: resolver una mantiene perdido; resolver o eliminar restante devuelve estado normal, aprobado en prueba agrupada. |
 | M6-20 | Mapa, GPS nativo y ruta verificada/no verificada | PASA PARCIAL | GPS nativo confirmado; rutas de ambos tipos sin evidencia individual. |
 | M6-21 | API caída/recuperación, 401 y 204 | PASA PARCIAL | DELETE 204 de alerta, mascota e historial y GET privado sin sesión 401 comprobados; caída/recuperación de API aún sin prueba individual. |
 | M6-22 | Doble pulsación y cancelación de modal | PASA PARCIAL | Cancelación PNG aprobada; doble pulsación y demás modales no individualizados. |
 | M6-23 | Candado correo, prefijo, ojo, zonas y teclado | PASA PARCIAL | Bloque A reportado satisfactorio; prefijo/ojo/zonas/teclado sin desglose específico. |
 | M6-24 | Expo install check/config/export Android | PASA | Instalación, export y config pública final aprobados; EAS sin cambios. |
 | M6-25 | Móvil crea, web edita, móvil refetch | PASA (actualización manual) | Alta móvil, edición web, actualización móvil sin reiniciar app y borrado móvil reflejado al recargar web. No es tiempo real. |
-| M6-26 | Compartir texto de alerta pública | NO PROBADO | Acción visible/aprobada en pulido; falta comprobación individual del menú nativo y cancelación. |
+| M6-26 | Compartir texto de alerta pública | PASA | Compartir alerta abre menú nativo y no realiza envío automático; aprobado. |
 
 ## 6. Pruebas adicionales aprobadas
 
-Resultados manuales reportados por la responsable en dispositivo físico y resultados HTTP observados en terminal compartida. Total **64/64** en once grupos, sin fallas reportadas en sus pruebas finales; no implica 26/26 de la matriz original. La restricción inicial de GPS HTTP quedó diagnosticada por una prueba controlada.
+Resultados manuales reportados por la responsable en dispositivo físico y resultados HTTP observados en terminal compartida. Total **80/80** en trece grupos (64 anteriores + 16 posteriores al PR), sin fallas reportadas en sus pruebas finales; no implica 26/26 de la matriz original. La restricción inicial de GPS HTTP quedó diagnosticada por una prueba controlada.
 
 ### 6.1 Pulido UI/UX
 
@@ -262,6 +268,38 @@ No se realizó una comparación byte a byte de todos los campos de mascota; se c
 
 La alerta temporal de seguridad fue eliminada previamente (HTTP-07). No se afirma haber eliminado todas las alertas manuales de las cuentas A/B. El primer intento de localizar la mascota temporal ocurrió antes de crearla y no produjo un ID; se repitió después del alta y no se registró como fallo funcional.
 
+### 6.12 QR, privacidad y contacto — revisión prioritaria PR #23
+
+Resultados manuales reportados por la responsable: 8/8, sin observaciones.
+
+| ID | Comprobación | Resultado |
+|---|---|---|
+| M6-06 | Mismo enlace público UUID en carnet web y móvil | PASA |
+| M6-07a | QR web abre perfil público sin sesión | PASA |
+| M6-07b | QR móvil abre perfil público sin sesión | PASA |
+| M6-09 | Consentimientos desactivados: datos y acciones ocultos según corresponda | PASA |
+| M6-10 | Consentimientos reactivados desde web: perfil refleja cambios al actualizar | PASA |
+| M6-11a | Llamada abre marcador con número correcto | PASA |
+| M6-11b | WhatsApp abre chat con mensaje preparado sin enviarlo | PASA |
+| M6-13 | GPS denegado: mensaje comprensible y contacto sigue disponible | PASA |
+
+### 6.13 Regresión final — revisión PR #23
+
+Resultados manuales reportados por la responsable: 8/8, sin observaciones.
+
+| ID | Comprobación | Resultado |
+|---|---|---|
+| M6-01a | Registrar nuevo tutor e iniciar sesión | PASA |
+| M6-01b | Cerrar y abrir aplicación conservando sesión | PASA |
+| M6-01c | Cambiar contraseña; la anterior deja de funcionar | PASA |
+| M6-01d | Logout sin conservar información privada del tutor anterior | PASA |
+| M6-08a | QR externo o ajeno a PetPass rechazado | PASA |
+| M6-08b | QR antiguo numérico o UUID inexistente no permite acceso privado (subcaso agrupado) | PASA |
+| M6-19 | Dos alertas de pérdida: resolver una mantiene perdido; resolver/eliminar restante devuelve estado normal | PASA |
+| M6-26 | Compartir alerta abre menú nativo sin envío automático | PASA |
+
+No se registran como comprobados escenarios adicionales que no fueron desglosados en estos reportes. Las credenciales de prueba pueden haber cambiado durante la regresión; no se incluyen en el repositorio.
+
 ## 7. Incidencias, limitaciones y seguimiento
 
 - GPS: el mapa nativo funciona; el perfil web en HTTP LAN inicialmente no obtuvo ubicación. La prueba de Chrome tratando exclusivamente el origen local como seguro permitió completar 6/6 controles. Esto respalda el diagnóstico de restricción de contexto seguro. Restablecer el flag a Default y quitar el origen si aún no se hizo. No usar la excepción en producción. Repetir en HTTPS real en Parte 7, con permisos normales y sin enviar mensajes a terceros.
@@ -269,14 +307,14 @@ La alerta temporal de seguridad fue eliminada previamente (HTTP-07). No se afirm
 - Exportación PNG temporal: no guardado automático ni PDF móvil. Compartir enlace permanece disponible. PDF desde la web.
 - Sincronización cruzada: actualización manual en móvil y recarga web; sin WebSockets ni garantía de actualización en tiempo real.
 - APK final y dominios HTTPS: pendientes de Parte 7. No se ha sustituido EC4 ni generado APK nueva desde esta parte.
-- QA: completar evidencia específica de P0, y registrar los P1 no probados; I-02 comprueba ambas plataformas contra la misma API y BD, aislamiento entre tutores, sincronización y regresión. No se deben marcar casos como PASA sin ejecutarlos.
+- QA: los dos bloques prioritarios adicionales están aprobados según reporte manual. La matriz conserva subcasos parciales; revisar especialmente vista pública nativa sin consentimiento, variantes individuales de QR inválido, manejo de contacto sin app y revocación de otras sesiones si forman parte del criterio P0 de integración. Registrar P1 no individualizados. I-02 comprueba ambas plataformas contra la misma API y BD, aislamiento entre tutores, sincronización y regresión. No marcar casos como PASA sin evidencia.
 
 ## 8. Entrega y control de versiones
 
-1. Incorporar este documento en `docs/ecm/PARTE6_MOVIL_ENHANCEMENTS.md`. La salida final de `npx expo config --type public` ya está confirmada. La matriz conserva los subcasos no individualizados; se puede registrar el commit de trabajo, pero antes de aprobar el merge verificar los P0 pendientes (QR de ambos orígenes, privacidad, contacto y regresión I-01, entre otros según sección 5). Si algún P0 falla, detener el merge y corregir.
-2. Revisar los 21 archivos modificados y este documento nuevo, sin incluir secretos, bases de datos, dist ni archivos ajenos. Validar `git diff --cached --check` y diff staged.
-3. Commit propuesto: `feat(ecm): integrar recursos y carnet movil`.
-4. Push sin force a `origin/feat/ecm-mobile-enhancements`. PR base `integration/ecm`, compare `feat/ecm-mobile-enhancements`. Revisión por Soledad o Daniel; merge commit una vez satisfecho el criterio de aceptación.
-5. Después del merge, actualizar integración con `git pull --ff-only`, comprobar SHA y árbol limpio y conservar main EC4. Registrar referencia real del PR y merge en el cierre de integración I-02 (o actualización documental posterior). No inventar referencias ni publicar a main antes de I-02 y Parte 7.
+1. El commit de implementación `e84f27e` fue creado y publicado sin force. La rama remota coincidía con el SHA local; main EC4 e integration/ecm I-01 permanecían en las referencias de la sección 1 al último control.
+2. PR #23 reportado creado. Confirmar en GitHub base `integration/ecm`, compare `feat/ecm-mobile-enhancements`, ausencia de conflictos y revisión por Soledad o Daniel según guía V1.1.
+3. Incorporar esta revisión exclusivamente en `docs/ecm/PARTE6_MOVIL_ENHANCEMENTS.md`, verificar `git diff --cached --check`, crear commit documental y subir a la misma rama. No incluir secretos, bases de datos ni dist.
+4. Revisar los criterios P0 y resolver cualquier evidencia indispensable aún pendiente antes de aprobar el merge. Si falla un P0, detener el merge. Con revisión favorable, usar Create a merge commit; no eliminar la rama. Los P1 no individualizados quedan registrados para seguimiento.
+5. Después del merge, actualizar integración con `git pull --ff-only`, comprobar SHA y árbol limpio y conservar main EC4. Registrar SHA real del merge en I-02 o actualización documental posterior. No publicar a main antes de I-02 y Parte 7.
 
-**Cierre al corte:** cambios de implementación, auditoría de configuración y 64/64 comprobaciones adicionales aprobados; documentación actualizada; commit, evidencia integral de los casos pendientes y merge aún pendientes. La APK oficial, publicación y validación HTTPS no forman parte de este cierre local.
+**Cierre al corte:** implementación y push terminados, PR #23 creado, 80/80 comprobaciones acumuladas aprobadas (manuales y HTTP, con posibles solapamientos con la matriz original). Actualización documental y revisión del PR pendientes de incorporación; merge aún no efectuado. La APK oficial, publicación y validación HTTPS quedan para Parte 7.
