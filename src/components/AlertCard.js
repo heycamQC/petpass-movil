@@ -44,6 +44,7 @@ function AlertCard({
   date,
   description,
   contact,
+  children,
 }) {
   const variant =
     TYPES[type] ||
@@ -98,7 +99,7 @@ function AlertCard({
           </Text>
 
           <Text style={styles.name}>
-            {petName}
+            {petName || variant.label}
           </Text>
         </View>
 
@@ -154,6 +155,7 @@ function AlertCard({
           </Text>
         </View>
       )}
+      {!!children && <View style={styles.footer}>{children}</View>}
     </View>
   )
 }
@@ -179,6 +181,8 @@ const styles = StyleSheet.create({
 
     ...shadows.soft,
   },
+
+  footer: { marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: '#E8E1D6', gap: 8 },
 
   accent: {
     position: 'absolute',

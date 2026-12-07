@@ -1,7 +1,9 @@
 
 import {
   Alert,
+  Share,
   Linking,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -9,6 +11,10 @@ import {
   useWindowDimensions,
 } from 'react-native'
 
+import { useCallback, useRef, useState } from 'react'
+import { captureRef } from 'react-native-view-shot'
+import * as Sharing from 'expo-sharing'
+import { useFocusEffect } from '@react-navigation/native'
 import { Image } from 'expo-image'
 import QRCode from 'react-native-qrcode-svg'
 import Svg, { Path } from 'react-native-svg'
@@ -18,6 +24,7 @@ import Message from '../components/Message'
 import ScreenContainer from '../components/ScreenContainer'
 
 import useApi from '../hooks/useApi'
+import {useAuth} from '../auth/AuthContext'
 import { API_URL } from '../config'
 import { getPetPhotoSource } from '../utils/petPhoto'
 import { getPublicPetProfileUrl } from '../utils/publicProfileUrl'
@@ -90,6 +97,12 @@ function ActionIcon({ type }) {
         </>
       )}
 
+      {type === 'share' && (
+        <>
+          <Path d="M12 16V3m-5 5 5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" {...iconProps} />
+        </>
+      )}
+
       {type === 'download' && (
         <>
           <Path
@@ -151,6 +164,7 @@ function QuickAction({
   onPress,
   disabled = false,
   pending = false,
+  compact = false,
 }) {
   return (
     <Pressable
@@ -165,6 +179,7 @@ function QuickAction({
       }
       style={({ pressed }) => [
         styles.quickAction,
+        compact && styles.quickActionCompact,
         disabled && styles.quickActionDisabled,
         pressed && styles.pressed,
       ]}
@@ -195,6 +210,7 @@ function QuickAction({
 
 function DigitalCardScreen({ navigation, route }) {
   const { width } = useWindowDimensions()
+  const {user}=useAuth()
 
   const mobile = width <= 440
 
@@ -212,7 +228,17 @@ function DigitalCardScreen({ navigation, route }) {
     data: pet,
     loading,
     error,
+    refetch,
   } = useApi(url)
+  const cardRef = useRef(null)
+  const exportLock = useRef(false)
+  const [exporting, setExporting] = useState(false)
+  const [displayedPhoto, setDisplayedPhoto] = useState(null)
+  const firstFocus = useRef(true)
+  useFocusEffect(useCallback(() => {
+    if (firstFocus.current) firstFocus.current = false
+    else if (validId) refetch()
+  }, [refetch, validId]))
 
   // -----------------------------------------------
   // VALIDACIÓN DE ID
@@ -265,9 +291,10 @@ function DigitalCardScreen({ navigation, route }) {
   }
 
   const photoSource = getPetPhotoSource(pet.photo)
+  const photoKey = `${pet.id}:${pet.photo || ''}`
 
   // Se conserva el generador original del enlace QR.
-  const profileUrl = getPublicPetProfileUrl(pet.id)
+  const profileUrl = getPublicPetProfileUrl(pet.publicId)
 
   // -----------------------------------------------
   // ABRIR ENLACE DEL QR EN EL NAVEGADOR
@@ -286,22 +313,66 @@ function DigitalCardScreen({ navigation, route }) {
     }
   }
   // -----------------------------------------------
-  // DESCARGAR CARNET
-  // Aún no existe descarga real en este proyecto.
-  // Se conserva el aviso de la versión anterior.
+  // COMPARTIR ENLACE DEL CARNET CON EL MENÚ NATIVO
   // -----------------------------------------------
 
-  function handleDownload() {
-    Alert.alert(
-      'Descargar carnet',
-      'La descarga del carnet se integrará en una siguiente etapa.'
-    )
+  async function shareProfile() {
+    if(!profileUrl)return
+    try { await Share.share({message:`Perfil PetPass de ${pet.name}: ${profileUrl}`}) }
+    catch { Alert.alert('No se pudo abrir el menú para compartir.') }
   }
-
   // -----------------------------------------------
   // NAVEGACIÓN ORIGINAL
   // -----------------------------------------------
 
+
+  async function exportPng() {
+    if (exportLock.current || !profileUrl) return
+    if (Platform.OS === 'web') {
+      Alert.alert('Exportación no disponible', 'Usa la descarga PDF desde PetPass web.')
+      return
+    }
+    if (photoSource && displayedPhoto !== photoKey) {
+      Alert.alert('Fotografía no disponible', 'Espera a que se muestre la foto o vuelve a abrir el carnet antes de exportar.')
+      return
+    }
+    exportLock.current = true
+    setExporting(true)
+    try {
+      if (!(await Sharing.isAvailableAsync())) {
+        throw new Error('El menú de archivos compartidos no está disponible en este dispositivo.')
+      }
+      if (!cardRef.current) throw new Error('El carnet no está disponible.')
+      const uri = await captureRef(cardRef.current, {
+        format: 'png',
+        result: 'tmpfile',
+      })
+      if (!uri) throw new Error('No se pudo generar la imagen del carnet.')
+      await Sharing.shareAsync(uri, {
+        mimeType: 'image/png',
+        UTI: 'public.png',
+        dialogTitle: 'Exportar carnet PetPass',
+      })
+      // No afirmar que el archivo se guardó o envió: Android gestiona el destino.
+    } catch (err) {
+      Alert.alert('No se pudo exportar el carnet', err?.message || 'Intenta nuevamente.')
+    } finally {
+      exportLock.current = false
+      setExporting(false)
+    }
+  }
+
+  function confirmExport() {
+    if (exportLock.current || !profileUrl) return
+    Alert.alert(
+      'Exportar carnet',
+      'La imagen incluye los datos que ves en tu carnet, incluido el nombre del tutor. Compártela solo con quien tú decidas.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Exportar PNG', onPress: exportPng },
+      ]
+    )
+  }
 
   function openMedicalHistory() {
     navigation.navigate(
@@ -337,127 +408,146 @@ function DigitalCardScreen({ navigation, route }) {
 
       {/* TARJETA PRINCIPAL AZUL */}
       <View style={styles.card}>
+        {/* Solo esta vista se captura; los controles quedan fuera del PNG. */}
+        <View ref={cardRef} collapsable={false} style={styles.captureCard}>
 
-        {/* MARCA PETPASS */}
-        <View style={styles.brand}>
-          <Text style={styles.brandName}>
-            PetPass
-          </Text>
+          {/* MARCA PETPASS */}
+          <View style={styles.brand}>
+            <Text style={styles.brandName}>
+              PetPass
+            </Text>
 
-          <Text style={styles.brandSmall}>
-            Identidad de mascota
-          </Text>
-        </View>
-
-        {/* FOTOGRAFÍA Y DATOS */}
-        <View
-          style={[
-            styles.petSection,
-            mobile && styles.petSectionMobile,
-          ]}
-        >
-          <View style={styles.photoWrapper}>
-            {photoSource ? (
-              <Image
-                source={photoSource}
-                contentFit="cover"
-                style={styles.photo}
-              />
-            ) : (
-              <Text style={styles.photoFallback}>
-                {pet.species === 'Gato'
-                  ? '🐱'
-                  : pet.species === 'Perro'
-                    ? '🐶'
-                    : '🐾'}
-              </Text>
-            )}
+            <Text style={styles.brandSmall}>
+              Identidad de mascota
+            </Text>
           </View>
 
+          {/* FOTOGRAFÍA Y DATOS */}
           <View
             style={[
-              styles.petText,
-              mobile && styles.petTextMobile,
+              styles.petSection,
+              mobile && styles.petSectionMobile,
             ]}
           >
-            <Text style={styles.petName}>
-              {pet.name}
-            </Text>
+            <View style={styles.photoWrapper}>
+              {photoSource ? (
+                <Image
+                  key={photoKey}
+                  source={photoSource}
+                  contentFit="cover"
+                  onLoadStart={() => setDisplayedPhoto(null)}
+                  onDisplay={() => setDisplayedPhoto(photoKey)}
+                  onError={() => setDisplayedPhoto(null)}
+                  style={styles.photo}
+                />
+              ) : (
+                <Text style={styles.photoFallback}>
+                  {pet.species === 'Gato'
+                    ? '🐱'
+                    : pet.species === 'Perro'
+                      ? '🐶'
+                      : '🐾'}
+                </Text>
+              )}
+            </View>
 
-            <Text style={styles.petMeta}>
-              {pet.species}
-              {' · '}
-              {pet.breed || 'Raza no registrada'}
-            </Text>
+            <View
+              style={[
+                styles.petText,
+                mobile && styles.petTextMobile,
+              ]}
+            >
+              <Text style={styles.petName}>
+                {pet.name}
+              </Text>
 
-            <Text style={styles.petMeta}>
-              {pet.age || 'Edad no registrada'}
+              <Text style={styles.petMeta}>
+                {pet.species}
+                {' · '}
+                {pet.breed || 'Raza no registrada'}
+              </Text>
+
+              <Text style={styles.petMeta}>
+                {pet.age || 'Edad no registrada'}
+              </Text>
+            </View>
+          </View>
+
+          {/* INFORMACIÓN DEL CARNET */}
+          <View
+            style={[
+              styles.infoGrid,
+              mobile && styles.infoGridMobile,
+            ]}
+          >
+            <InfoBox
+              label="Tutor"
+              value={user?.name||'Tutor'}
+              fullWidth={mobile}
+            />
+
+            <InfoBox
+              label="ID PetPass"
+              value={`PP-${pet.id}`}
+              fullWidth={mobile}
+            />
+          </View>
+
+          {/* CÓDIGO QR REAL */}
+          <View style={styles.qrSection}>
+            {profileUrl ? (
+              <View style={styles.qrFrame}>
+                <QRCode
+                  value={profileUrl}
+                  size={180}
+                  color="#111827"
+                  backgroundColor="#FFFFFF"
+                  ecl="M"
+                />
+              </View>
+            ) : (
+              <Text style={styles.qrText}>
+                No se pudo generar el código QR.
+              </Text>
+            )}
+
+            <Text style={styles.qrText}>
+              Escanea este código para ver el
+              perfil público de {pet.name}.
             </Text>
           </View>
+
         </View>
 
-        {/* INFORMACIÓN DEL CARNET */}
-        <View
-          style={[
-            styles.infoGrid,
-            mobile && styles.infoGridMobile,
-          ]}
-        >
-          <InfoBox
-            label="Tutor"
-            value="Usuario PetPass"
-            fullWidth={mobile}
-          />
-
-          <InfoBox
-            label="ID PetPass"
-            value={`PP-${pet.id}`}
-            fullWidth={mobile}
-          />
-        </View>
-
-        {/* CÓDIGO QR REAL */}
-        <View style={styles.qrSection}>
-          {profileUrl ? (
-            <View style={styles.qrFrame}>
-              <QRCode
-                value={profileUrl}
-                size={180}
-                color="#111827"
-                backgroundColor="#FFFFFF"
-                ecl="M"
-              />
-            </View>
-          ) : (
-            <Text style={styles.qrText}>
-              No se pudo generar el código QR.
-            </Text>
-          )}
-
-          <Text style={styles.qrText}>
-            Escanea este código para ver el
-            perfil público de {pet.name}.
-          </Text>
-        </View>
-
-        {/* NUEVO: ACCIONES SECUNDARIAS CON ICONOS */}
-        <View style={styles.quickActions}>
+        {/* Acciones visibles en la app, excluidas del archivo exportado. */}
+        <View style={[styles.quickActions, mobile && styles.quickActionsMobile]}>
           <QuickAction
             label="Enlace QR"
+            compact={mobile}
             icon="link"
             onPress={openProfileWeb}
             disabled={!profileUrl}
           />
 
           <QuickAction
-            label="Descargar"
+            label="Compartir enlace"
+            compact={mobile}
+            icon="share"
+            onPress={shareProfile}
+            disabled={!profileUrl}
+          />
+
+          <QuickAction
+            label={exporting ? 'Exportando…' : 'Exportar PNG'}
+            compact={mobile}
             icon="download"
-            onPress={handleDownload}
-            pending
+            onPress={confirmExport}
+            disabled={!profileUrl || exporting || Platform.OS === 'web'}
           />
 
           <QuickAction
             label="Escanear"
+            compact={mobile}
             icon="scan"
             onPress={openScanner}
           />
@@ -475,6 +565,7 @@ function DigitalCardScreen({ navigation, route }) {
           Ver perfil público
         </Button>
 
+        <Button variant="secondary" disabled={!profileUrl} onPress={()=>navigation.navigate('PerfilPublico',{publicId:pet.publicId})}>Vista pública en la app</Button>
         <Button
           variant="secondary"
           onPress={openMedicalHistory}
@@ -513,6 +604,13 @@ const styles = StyleSheet.create({
 
   // TARJETA AZUL
   card: {
+    width: '100%',
+    overflow: 'hidden',
+    borderRadius: 36,
+    backgroundColor: colors.blue,
+  },
+
+  captureCard: {
     width: '100%',
     padding: 22,
     overflow: 'hidden',
@@ -663,11 +761,20 @@ const styles = StyleSheet.create({
   // NUEVA FILA DE ICONOS
   quickActions: {
     width: '100%',
-    marginTop: 22,
+    paddingHorizontal: 22,
+    paddingBottom: 22,
     flexDirection: 'row',
     alignItems: 'stretch',
     justifyContent: 'space-between',
     gap: 8,
+  },
+
+  quickActionsMobile: {
+    flexWrap: 'wrap',
+  },
+
+  quickActionCompact: {
+    flexBasis: '45%',
   },
 
   quickAction: {

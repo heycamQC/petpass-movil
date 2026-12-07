@@ -58,6 +58,7 @@ export function PhoneField({ label, value, onChange, error, disabled = false, op
   </View>
 }
 const styles = StyleSheet.create({
+  lock: {paddingRight:12},
   group: { width: '100%', gap: 5 }, label: { color: colors.textDark, fontFamily: fonts.bodySemiBold, fontSize: 13 }, lightLabel: { color: '#ffffff' },
   control: {
   height: 50,

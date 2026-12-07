@@ -7,7 +7,7 @@ import { CameraView, useCameraPermissions } from 'expo-camera'
 import Button from '../components/Button'
 import ScreenContainer from '../components/ScreenContainer'
 import { colors, fonts } from '../theme'
-import { getPetIdFromPetPassQR } from '../utils/qrContent'
+import { getPublicIdFromPetPassQR } from '../utils/qrContent'
 import { getPublicPetProfileUrl } from '../utils/publicProfileUrl'
 
 function QRScannerScreen({ navigation }) {
@@ -39,11 +39,11 @@ function QRScannerScreen({ navigation }) {
   setError('')
 
   // Validar que el QR pertenece a PetPass Web.
-  const id = getPetIdFromPetPassQR(result?.data)
+  const id = getPublicIdFromPetPassQR(result?.data)
 
   if (!id) {
     setError(
-      'Este código no corresponde a un perfil de PetPass Web configurado.'
+      'Código antiguo o inválido. Solo se admiten carnets ECM del sitio PetPass configurado.'
     )
     return
   }

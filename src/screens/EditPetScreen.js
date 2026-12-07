@@ -1,6 +1,7 @@
 
-import { useEffect, useState } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { useEffect, useRef, useState } from 'react'
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native'
+import Svg, { Path, Rect, Circle } from 'react-native-svg'
 import { Image } from 'expo-image'
 
 import Button from '../components/Button'
@@ -14,6 +15,7 @@ import { API_URL } from '../config'
 import useApi from '../hooks/useApi'
 import { sendPetRequest } from '../utils/petApi'
 import { getPetPhotoSource } from '../utils/petPhoto'
+import {chooseCompressedPetPhoto} from '../utils/nativePhoto'
 
 import {
   colors,
@@ -53,6 +55,29 @@ function EditPetScreen({ navigation, route }) {
   const [formData, setFormData] = useState(EMPTY_FORM)
   const [saveError, setSaveError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [photoChange,setPhotoChange]=useState(undefined)
+  const [choosing,setChoosing]=useState(false)
+  const actionLock = useRef(false)
+  async function choose(source) {
+    if (actionLock.current) return
+    actionLock.current = true
+    setChoosing(true)
+    setSaveError('')
+    try {
+      const value = await chooseCompressedPetPhoto(source)
+      if (value) setPhotoChange(value.photoData)
+    } catch (err) { setSaveError(err.message) }
+    finally { actionLock.current = false; setChoosing(false) }
+  }
+
+  function showPhotoOptions() {
+    if (actionLock.current || choosing || saving) return
+    Alert.alert('Fotografía de la mascota', 'Elige cómo cambiar la imagen.', [
+      { text: 'Cancelar', style: 'cancel' },
+      { text: 'Galería', onPress: () => choose('gallery') },
+      { text: 'Cámara', onPress: () => choose('camera') },
+    ], { cancelable: true })
+  }
 
   // Cargar los datos reales de la mascota.
   useEffect(() => {
@@ -78,7 +103,7 @@ function EditPetScreen({ navigation, route }) {
   }
 
   async function handleSave() {
-    if (saving || !pet) return
+    if (actionLock.current || saving || choosing || !pet) return
 
     const name = formData.name.trim()
     const species = formData.species
@@ -97,12 +122,13 @@ function EditPetScreen({ navigation, route }) {
       return
     }
 
+    actionLock.current = true
     setSaving(true)
     setSaveError('')
 
     try {
       // Conservamos el PUT original.
-      // No enviamos photo: la imagen existente se mantiene.
+      // Si photoChange es undefined, la imagen existente se mantiene.
       await sendPetRequest(
         `/api/mascotas/${petId}`,
         'PUT',
@@ -111,6 +137,7 @@ function EditPetScreen({ navigation, route }) {
           species,
           breed: formData.breed.trim(),
           age: formData.age.trim(),
+          ...(photoChange===undefined?{}:{photo:photoChange}),
         }
       )
 
@@ -121,6 +148,7 @@ function EditPetScreen({ navigation, route }) {
         'No se pudieron guardar los cambios.'
       )
     } finally {
+      actionLock.current = false
       setSaving(false)
     }
   }
@@ -167,7 +195,7 @@ function EditPetScreen({ navigation, route }) {
     )
   }
 
-  const photo = getPetPhotoSource(pet.photo)
+  const photo = getPetPhotoSource(photoChange===undefined?pet.photo:photoChange)
 
   return (
     <ScreenContainer>
@@ -183,6 +211,7 @@ function EditPetScreen({ navigation, route }) {
 
       <View style={styles.panel}>
         {/* Fotografía actual: se conserva */}
+        <Pressable style={styles.avatarAction} accessibilityRole="button" accessibilityLabel="Cambiar fotografía" disabled={choosing || saving} onPress={showPhotoOptions}>
         <View style={styles.avatar}>
           {photo ? (
             <Image
@@ -197,6 +226,17 @@ function EditPetScreen({ navigation, route }) {
           )}
         </View>
 
+          <View style={styles.cameraBadge}>
+            <Svg width={20} height={20} viewBox="0 0 24 24" stroke="#fff" strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round"><Path d="M8 5l2-2h4l2 2"/><Rect x={3} y={5} width={18} height={15} rx={3}/><Circle cx={12} cy={12} r={4}/></Svg>
+          </View>
+        </Pressable>
+        <View style={styles.photoActions}>
+          <Pressable accessibilityRole="button" disabled={choosing || saving} onPress={showPhotoOptions} style={styles.changePhoto}>
+            <Text style={styles.changePhotoText}>{choosing ? 'Cargando…' : photo ? 'Cambiar foto' : 'Añadir foto'}</Text>
+          </Pressable>
+          {!!photo && <Pressable accessibilityRole="button" accessibilityLabel="Quitar fotografía" disabled={choosing || saving} onPress={()=>{ if (!actionLock.current) {setPhotoChange(null);setSaveError('')} }} style={styles.removePhoto}><Text style={styles.removePhotoText}>Quitar</Text></Pressable>}
+        </View>
+        <Text style={styles.photoHint}>Los cambios se aplican al guardar.</Text>
         <View style={styles.form}>
           <FormField
             label="Nombre *"
@@ -228,7 +268,7 @@ function EditPetScreen({ navigation, route }) {
           {/* NUEVO: mismo selector que en registro */}
           <PetAgeField
             value={formData.age}
-            disabled={saving}
+            disabled={saving||choosing}
             onChange={(value) =>
               changeField('age', value)
             }
@@ -241,7 +281,7 @@ function EditPetScreen({ navigation, route }) {
           )}
 
           <Button
-            disabled={saving}
+            disabled={saving||choosing}
             onPress={handleSave}
           >
             {saving
@@ -251,7 +291,7 @@ function EditPetScreen({ navigation, route }) {
 
           <Button
             variant="secondary"
-            disabled={saving}
+            disabled={saving||choosing}
             onPress={() => navigation.goBack()}
           >
             Cancelar
@@ -294,13 +334,20 @@ const styles = StyleSheet.create({
     ...shadows.soft,
   },
 
+  avatarAction: { alignSelf: 'center', marginBottom: 10 },
+  cameraBadge: { position: 'absolute', right: -2, bottom: -2, width: 38, height: 38, borderRadius: 19, borderWidth: 2, borderColor: colors.white, backgroundColor: colors.primaryDark, alignItems: 'center', justifyContent: 'center' },
+  photoActions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 8 },
+  changePhoto: { minHeight: 44, paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.blueDark, justifyContent: 'center' },
+  changePhotoText: { color: '#456183', fontFamily: fonts.bodySemiBold, fontSize: 12 },
+  removePhoto: { minHeight: 44, paddingHorizontal: 12, justifyContent: 'center' },
+  removePhotoText: { color: '#963F20', fontFamily: fonts.bodySemiBold, fontSize: 12 },
+  photoHint: { color: colors.muted, fontFamily: fonts.body, fontSize: 11, textAlign: 'center', marginTop: 6, marginBottom: 18 },
   avatar: {
     width: 120,
     height: 120,
     alignSelf: 'center',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 24,
     borderRadius: radius.pill,
     overflow: 'hidden',
     backgroundColor: colors.blue,
