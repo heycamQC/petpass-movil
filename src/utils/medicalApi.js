@@ -1,8 +1,7 @@
-
+import { apiFetch } from './apiClient'
 import { API_URL } from '../config'
 
-// Solo POST/PUT del historial médico. GET se mantiene en useApi.
-const TIMEOUT_MS = 8000
+const TIMEOUT_MS = 90000
 
 export async function sendMedicalRequest(path, method, payload) {
   const controller = new AbortController()
@@ -10,7 +9,7 @@ export async function sendMedicalRequest(path, method, payload) {
   let response
 
   try {
-    response = await fetch(`${API_URL}${path}`, {
+    response = await apiFetch(`${API_URL}${path}`, {
       method,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -25,6 +24,7 @@ export async function sendMedicalRequest(path, method, payload) {
     clearTimeout(timeoutId)
   }
 
+  if (response.status === 204 && response.ok) return null
   let result
   try {
     result = await response.json()

@@ -32,6 +32,7 @@ function PetSelector({
   selected = false,
   onPress,
 }) {
+  const isSelected = selected || variant === 'selected'
   const isAdd =
     variant === 'add' ||
     name.toLowerCase() === 'agregar'
@@ -39,6 +40,9 @@ function PetSelector({
   return (
     <Pressable
       onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={isAdd ? "Agregar mascota" : `Seleccionar ${name}`}
+      accessibilityState={{ selected: !isAdd && isSelected }}
       style={({ pressed }) => [
         styles.selector,
         pressed && styles.pressed,
@@ -47,25 +51,17 @@ function PetSelector({
       <View
         style={[
           styles.circle,
-          selected && styles.circleSelected,
+          isSelected && !isAdd && styles.circleSelected,
           isAdd && styles.circleAdd,
         ]}
       >
-        {isAdd ? (
-          <PlusIcon />
-        ) : (
-          <Image
-            source={photo || DEFAULT_DOG}
-            contentFit={
-              photo ? 'cover' : 'contain'
-            }
-            style={
-              photo
-                ? styles.photo
-                : styles.defaultDog
-            }
-          />
-        )}
+        <View style={styles.circleContent}>
+          {isAdd ? <PlusIcon /> : photo ? (
+            <Image source={photo} contentFit="cover" style={styles.photo} />
+          ) : (
+            <Image source={DEFAULT_DOG} contentFit="contain" style={styles.defaultDog} />
+          )}
+        </View>
       </View>
 
       <Text style={styles.label}>
@@ -104,9 +100,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
 
-    padding: 12,
-
-    overflow: 'hidden',
+    padding: 0,
 
     borderWidth: 3,
     borderColor: 'transparent',
@@ -137,16 +131,24 @@ const styles = StyleSheet.create({
     backgroundColor: '#e2ded9',
   },
 
+  circleContent: {
+    flex: 1,
+    alignSelf: 'stretch',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.pill,
+    overflow: 'hidden',
+  },
+
   defaultDog: {
     width: 30,
     height: 40,
   },
 
   photo: {
-    position: 'absolute',
-
     width: '100%',
     height: '100%',
+    borderRadius: radius.pill,
   },
 
   label: {

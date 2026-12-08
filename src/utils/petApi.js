@@ -1,11 +1,11 @@
+﻿import { apiFetch } from './apiClient'
 import { API_URL } from '../config'
 
-// POST y PUT devuelven JSON. DELETE /api/mascotas/:id devuelve 204 sin JSON.
 export async function sendPetRequest(path, method, body) {
   let response
 
   try {
-    response = await fetch(`${API_URL}${path}`, {
+    response = await apiFetch(`${API_URL}${path}`, {
       method,
       headers: body ? { 'Content-Type': 'application/json' } : undefined,
       body: body ? JSON.stringify(body) : undefined,
@@ -14,7 +14,6 @@ export async function sendPetRequest(path, method, body) {
     throw new Error('No se pudo conectar con la API. ¿Está encendida?')
   }
 
-  // En EC2 DELETE correcto = HTTP 204 (No Content).
   if (response.status === 204 && response.ok) {
     return null
   }

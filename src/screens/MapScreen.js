@@ -176,6 +176,10 @@ function hasValidGPS(place) {
     !(lat === 0 && lon === 0)
 }
 
+function isVerified(place) {
+  return (place.locationVerified === true || place.locationVerified === 1) && hasValidGPS(place)
+}
+
 function categoryUI(place) {
   return CATEGORY_UI[place?.category] || CATEGORY_UI.park
 }
@@ -201,16 +205,15 @@ function MapScreen() {
 
   const places = useMemo(() => (Array.isArray(data) ? data : [])
     .filter((place) => (
-      typeof place.name === 'string' && place.name.trim() &&
-      (place.locationVerified === true || place.locationVerified === 1) &&
-      hasValidGPS(place)
+      typeof place.name === 'string' && place.name.trim()
     ))
     .map((place) => ({
       ...place,
       id: String(place.id),
       category: place.category || place.type || 'park',
-      latitude: Number(place.latitude),
-      longitude: Number(place.longitude),
+      locationVerified: isVerified(place),
+      latitude: isVerified(place) ? Number(place.latitude) : null,
+      longitude: isVerified(place) ? Number(place.longitude) : null,
     })), [data])
 
   const visiblePlaces = useMemo(() => {
@@ -240,7 +243,7 @@ function MapScreen() {
 
   // Sincroniza filtros y búsquedas con los marcadores del mapa.
   // No se guardan ubicaciones del usuario en la API.
-  const markersPayload = useMemo(() => visiblePlaces.map((place) => ({
+  const markersPayload = useMemo(() => visiblePlaces.filter(isVerified).map((place) => ({
     id: place.id,
     name: place.name,
     category: place.category,
@@ -277,8 +280,8 @@ function MapScreen() {
   function selectPlace(place) {
     Keyboard.dismiss()
     setSelectedId(place.id)
-    setExpanded(false)
-    runMapJS(`window.petpassFocus(${place.latitude}, ${place.longitude}, 16)`)
+    setExpanded(!isVerified(place))
+    if (isVerified(place)) runMapJS(`window.petpassFocus(${place.latitude}, ${place.longitude}, 16)`)
   }
 
   function changeFilter(value) {
@@ -445,7 +448,7 @@ function MapScreen() {
             <Text style={styles.sheetSubtitle} numberOfLines={1}>
               {selectedPlace
                 ? selectedPlace.address
-                : loading ? 'Cargando lugares...' : error ? 'Sin conexión con la API' : `${visiblePlaces.length} lugares con GPS`}
+                : loading ? 'Cargando lugares...' : error ? 'Sin conexión con la API' : `${visiblePlaces.length} lugares · ${markersPayload.length} con GPS`}
             </Text>
           </View>
           <Text style={styles.expandIcon}>{expanded ? '⌄' : '⌃'}</Text>
@@ -467,6 +470,7 @@ function MapScreen() {
                     <Text style={styles.detailDescription}>{selectedPlace.description}</Text>
                   )}
                   <Text style={styles.detailNote}>
+                    {!isVerified(selectedPlace) && 'Ubicación no verificada. Se abrirá una búsqueda por nombre y dirección. ' }
                     Confirma horarios y acceso con mascotas antes de visitar el lugar.
                   </Text>
                 </ScrollView>
@@ -492,7 +496,7 @@ function MapScreen() {
                       <View style={[styles.placeDot, { backgroundColor: categoryUI(place).color }]} />
                       <View style={styles.placeRowTexts}>
                         <Text style={styles.placeRowName} numberOfLines={1}>{place.name}</Text>
-                        <Text style={styles.placeRowAddress} numberOfLines={1}>{place.address}</Text>
+                        <Text style={styles.placeRowAddress} numberOfLines={1}>{place.address}{!isVerified(place) ? ' · Sin GPS verificado' : ''}</Text>
                       </View>
                       <Text style={styles.placeArrow}>›</Text>
                     </Pressable>

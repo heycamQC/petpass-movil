@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react'
 
 import {
   Alert,
+  Linking,
   Modal,
   ScrollView,
   Pressable,
@@ -22,7 +23,9 @@ import ScreenContainer from '../components/ScreenContainer'
 import { API_URL } from '../config'
 import useApi from '../hooks/useApi'
 import { getPetPhotoSource } from '../utils/petPhoto'
-import {getPhoneFromLostAlerts,openPhoneDialer,} from '../utils/nativeContact'
+import { PUBLIC_ID } from '../utils/publicProfileUrl'
+import { contactPhone, openPhoneDialer, openWhatsApp, locationLink } from '../utils/nativeContact'
+import { getMyCurrentLocation } from '../utils/nativeLocation'
 import OnboardingConfetti
   from '../components/decorative/OnboardingConfetti'
 
@@ -34,77 +37,88 @@ import {
 } from '../theme'
 
 function PublicPetProfileScreen({ navigation, route }) {
-  const petId = Number(route.params?.id)
-  const validId = Number.isInteger(petId) && petId > 0
-  const url = validId ? `${API_URL}/api/mascotas/${petId}` : null
+  const publicId = route.params?.publicId
+  const validId = typeof publicId === 'string' && PUBLIC_ID.test(publicId)
+  const url = validId ? `${API_URL}/api/publico/mascotas/${publicId}` : null
   const { data: pet, loading, error, refetch } = useApi(url)
   const firstFocus = useRef(true)
+  const actionLock = useRef(false)
+  const revision = useRef(0)
   const [locationModalVisible, setLocationModalVisible] = useState(false)
   const [successModalVisible, setSuccessModalVisible] = useState(false)
-    // Consultar alertas solo si la mascota está perdida.
-  const alertsUrl = validId && pet?.status === 'lost'
-    ? `${API_URL}/api/alertas?type=lost`
-    : null
-
-  const {
-    data: lostAlerts,
-    loading: alertsLoading,
-    error: alertsError,
-    refetch: refetchAlerts,
-  } = useApi(alertsUrl)
-
-  // Buscar un teléfono válido asociado a esta mascota.
-  const contactPhone = getPhoneFromLostAlerts(lostAlerts, petId)
+  const [gps, setGps] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [actionError, setActionError] = useState('')
+  const phone = contactPhone(pet?.tutor?.phone)
+  const message = `Hola, vi el perfil PetPass de ${pet?.name || 'tu mascota'}.`
 
   useFocusEffect(useCallback(() => {
-    if (firstFocus.current) {
-      firstFocus.current = false
-    } else if (validId) {
-      refetch()
-      refetchAlerts()
-    }
-  }, [refetch, refetchAlerts, validId]))
-    async function handleCallTutor() {
-    if (pet?.status !== 'lost') return
+    if (firstFocus.current) firstFocus.current = false
+    else if (validId) refetch()
+    setGps('')
+    setActionError('')
+    setLocationModalVisible(false)
+    setSuccessModalVisible(false)
+    return () => { revision.current += 1 }
+  }, [refetch, validId, publicId]))
 
-    if (alertsLoading) {
-      Alert.alert(
-        'Consultando contacto',
-        'Todavía estamos verificando la alerta de pérdida.'
-      )
-      return
-    }
-
-    if (alertsError) {
-      Alert.alert(
-        'Error de conexión',
-        'No se pudo verificar el contacto. Intenta nuevamente.'
-      )
-      return
-    }
-
-    if (!contactPhone) {
-      Alert.alert(
-        'Contacto telefónico no disponible',
-        'Esta mascota no tiene una alerta de pérdida activa con un teléfono válido.'
-      )
-      return
-    }
-
+  async function runAction(work) {
+    if (actionLock.current) return
+    actionLock.current = true
+    const current = revision.current
+    setBusy(true)
+    setActionError('')
     try {
-      await openPhoneDialer(contactPhone)
+      await work(current)
     } catch (err) {
-      Alert.alert(
-        'Teléfono',
-        err.message || 'No se pudo abrir el marcador telefónico.'
-      )
+      if (revision.current === current) {
+        const detail = err.message || 'No se pudo completar la acción.'
+        setActionError(detail)
+        Alert.alert('PetPass', detail)
+      }
+    } finally {
+      actionLock.current = false
+      setBusy(false)
     }
+  }
+
+  function handleCallTutor() {
+    if (phone) runAction(() => openPhoneDialer(phone))
+  }
+
+  function handleWhatsApp() {
+    if (phone) runAction(() => openWhatsApp(phone, message))
+  }
+
+  function handleAllowLocation() {
+    if (!phone) return
+    setGps('')
+    setLocationModalVisible(false)
+    runAction(async (current) => {
+      const link = locationLink(await getMyCurrentLocation())
+      if (revision.current !== current) return
+      setGps(link)
+      setSuccessModalVisible(true)
+    })
+  }
+
+  function handleShareLocation() {
+    if (!phone || !gps) return
+    const current = revision.current
+    Alert.alert('Compartir ubicación', 'Se abrirá WhatsApp con un mensaje preparado. Tú decides si lo envías.', [
+      { text: 'Cancelar', style: 'cancel' },
+      { text: 'Continuar', onPress: () => {
+        if (revision.current !== current) return
+        setSuccessModalVisible(false)
+        runAction(() => openWhatsApp(phone, `${message} Mi ubicación: ${gps}`))
+      } },
+    ])
   }
 
   if (!validId) {
     return (
       <ScreenContainer>
-        <Message error="No se recibió un ID válido para el perfil público." />
+        <Message error="Carnet antiguo o inválido. Solicita un QR actualizado." />
         <Button variant="secondary" onPress={() => navigation.goBack()}>
           Volver al carnet
         </Button>
@@ -127,14 +141,10 @@ function PublicPetProfileScreen({ navigation, route }) {
   const photoSource = getPetPhotoSource(pet.photo)
   const photoFallback = pet.species === 'Gato' ? '🐱' : '🐶'
 
-  const handleAllowLocation = () => {
-    setLocationModalVisible(false)
-    setSuccessModalVisible(true)
-  }
   return (
     <SafeAreaView edges={['top', 'bottom']} style={styles.safePage}>
       <ScrollView contentContainerStyle={styles.page} showsVerticalScrollIndicator={false}>
-      <View style={styles.confetti}>
+      <View pointerEvents="none" style={styles.confetti}>
         <OnboardingConfetti />
       </View>
 
@@ -185,56 +195,46 @@ function PublicPetProfileScreen({ navigation, route }) {
                 Raza:{' '}
               </Text>
 
-              {pet.breed}
+              {pet.breed || 'Raza no registrada'}
             </Text>
           </View>
         </View>
 
-        {pet.status === 'lost' ? (
-          <View style={styles.actions}>
-            <Button
-              variant="danger"
-              onPress={() =>
-                setLocationModalVisible(true)
-              }
-            >
-              Vista previa de GPS
-            </Button>
+        <View style={styles.petData}>
+          {!!pet.color && <Text style={styles.dataText}>Color: {pet.color}</Text>}
+          <Text style={styles.dataText}>{pet.tutor?.name ? `Tutor: ${pet.tutor.name}` : 'Nombre del tutor no compartido'}</Text>
+          {!!phone && <Text style={styles.dataText}>Teléfono: {phone}</Text>}
+        </View>
 
+        {pet.status !== 'lost' && (
+          <View style={styles.safeMessage}>
+            <View style={styles.safeIcon}><Text style={styles.safeIconText}>✓</Text></View>
+            <Text style={styles.safeText}>Esta mascota no está reportada como perdida.</Text>
+          </View>
+        )}
+
+        {phone ? (
+          <View style={styles.actions}>
+            <Button variant="danger" disabled={busy} onPress={() => setLocationModalVisible(true)}>
+              {busy ? 'Procesando…' : 'Preparar mi ubicación'}
+            </Button>
             <Pressable
-            onPress={handleCallTutor}
-            accessibilityRole="button"
-            accessibilityLabel="Contactar al tutor"
-            style={({ pressed }) => [
-              styles.callButton,
-              pressed && styles.pressed,
-            ]}
-          >
-            <Text style={styles.callButtonText}>
-              {alertsLoading
-                ? 'Consultando contacto...'
-                : alertsError
-                  ? 'No se pudo verificar el contacto'
-                  : contactPhone
-                    ? 'Abrir teléfono del tutor'
-                    : 'Contacto telefónico no disponible'}
-            </Text>
-          </Pressable>
+              disabled={busy}
+              onPress={handleCallTutor}
+              accessibilityRole="button"
+              accessibilityLabel="Llamar al tutor"
+              style={({ pressed }) => [styles.callButton, pressed && styles.pressed, busy && { opacity: 0.5 }]}
+            >
+              <Text style={styles.callButtonText}>Llamar al tutor</Text>
+            </Pressable>
+            <Button variant="secondary" disabled={busy} onPress={handleWhatsApp}>WhatsApp</Button>
           </View>
         ) : (
           <View style={styles.safeMessage}>
-            <View style={styles.safeIcon}>
-              <Text style={styles.safeIconText}>
-                ✓
-              </Text>
-            </View>
-
-            <Text style={styles.safeText}>
-              Esta mascota no está
-              reportada como perdida.
-            </Text>
+            <Text style={styles.safeText}>El tutor no autorizó compartir su teléfono.</Text>
           </View>
         )}
+        {!!actionError && <Message error={actionError} />}
       </View>
 
       <Modal
@@ -268,8 +268,7 @@ function PublicPetProfileScreen({ navigation, route }) {
               </Text>
 
               <Text style={styles.modalInnerText}>
-                El GPS real aún no está conectado.
-                ¿Quieres ver la demostración?
+                PetPass solicitará tu ubicación actual. Podrás revisarla antes de decidir si la compartes.
               </Text>
             </View>
 
@@ -278,7 +277,7 @@ function PublicPetProfileScreen({ navigation, route }) {
               style={styles.modalAction}
             >
               <Text style={styles.modalActionText}>
-                Ver demostración
+                Permitir ubicación
               </Text>
             </Pressable>
 
@@ -306,7 +305,7 @@ function PublicPetProfileScreen({ navigation, route }) {
         <View style={styles.modalOverlay}>
           <View style={styles.successModal}>
             <Text style={styles.modalTitle}>
-              Vista previa de GPS
+              Ubicación preparada
             </Text>
 
             <View style={styles.modalInner}>
@@ -315,20 +314,18 @@ function PublicPetProfileScreen({ navigation, route }) {
               </Text>
 
               <Text style={styles.modalInnerText}>
-                No se obtuvo ni envió una ubicación.
-                Esta función se integrará en una etapa posterior.
+                Revisa tu ubicación en Maps. No se envió nada automáticamente.
               </Text>
             </View>
 
-            <Pressable
-              onPress={() =>
-                setSuccessModalVisible(false)
-              }
-              style={styles.modalAction}
-            >
-              <Text style={styles.modalActionText}>
-                Aceptar
-              </Text>
+            <Pressable disabled={busy || !gps} onPress={() => runAction(() => Linking.openURL(gps))} style={styles.modalAction}>
+              <Text style={styles.modalActionText}>Ver en Maps</Text>
+            </Pressable>
+            <Pressable disabled={busy || !phone || !gps} onPress={handleShareLocation} style={styles.modalAction}>
+              <Text style={styles.modalActionText}>Abrir WhatsApp con ubicación</Text>
+            </Pressable>
+            <Pressable onPress={() => setSuccessModalVisible(false)}>
+              <Text style={styles.rejectText}>Cerrar</Text>
             </Pressable>
           </View>
         </View>
