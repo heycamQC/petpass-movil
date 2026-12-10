@@ -132,21 +132,19 @@ reporte funcional de la ejecución.
 Las pruebas de Expo Go se conservan como
 antecedentes y no sustituyen el QA de APK.
 
-## 6. Resultado reportado
+## 6. Resultado consolidado (QA original y complemento de cierre)
 
 | Bloque | Total | PASA | FALLA | PARCIAL | LIMITACIÓN | PENDIENTE |
 |---|---:|---:|---:|---:|---:|---:|
 | APK Android | 17 | 17 | 0 | 0 | 0 | 0 |
-| Servicios públicos | 5 | 4 | 0 | 1 | 0 | 0 |
-| Total | 22 | 21 | 0 | 1 | 0 | 0 |
+| Servicios públicos | 5 | 5 | 0 | 0 | 0 | 0 |
+| Total | 22 | 22 | 0 | 0 | 0 | 0 |
 
 Resultado funcional APK: 17/17 reportado.
 
 El segundo Android fue validado mediante A17.
 
-S05 presenta comprobaciones ejecutadas
-satisfactorias, con alcance pendiente de
-aceptación respecto a autorización de escritura.
+**S05: PASA (10/10 subcomprobaciones)** tras la validación complementaria ejecutada por Heidy el 10/12/2026 (02:43:24–02:43:31, hora local), con dos cuentas nuevas exclusivamente QA. PUT propio HTTP 200 y ajeno HTTP 404 para mascota y alerta; ambos recursos permanecieron intactos tras los intentos ajenos. Limpieza y cierre de sesiones verificados. Se conserva el reporte original de Soledad del 09/12 como antecedente parcial.
 
 La matriz oficial A01-A17 y S01-S05 se encuentra en:
 
@@ -275,7 +273,7 @@ Fecha y hora del cierre:
 
 09/12/2026, 23:52:06.
 
-### 8.3. Alcance S05
+### 8.3. Alcance S05 en la ejecución original de Soledad
 
 Las comprobaciones ejecutadas fueron
 satisfactorias.
@@ -290,10 +288,13 @@ Debe confirmarse si ambas sesiones finales
 fueron exclusivamente de QA o si se
 reutilizó una cuenta Demo.
 
-Clasificación conservadora:
+Clasificación original: PARCIAL de alcance.
 
-PARCIAL de alcance, pendiente de aceptación
-formal por el equipo.
+### 8.4. Complemento de cierre realizado por Heidy
+
+**S05: PASA (10/10 subcomprobaciones)** tras la validación complementaria ejecutada por Heidy el 10/12/2026 (02:43:24–02:43:31, hora local), con dos cuentas nuevas exclusivamente QA. PUT propio HTTP 200 y ajeno HTTP 404 para mascota y alerta; ambos recursos permanecieron intactos tras los intentos ajenos. Limpieza y cierre de sesiones verificados. Se conserva el reporte original de Soledad del 09/12 como antecedente parcial.
+
+En una primera ejecución complementaria, las sesiones A/B devolvieron 401 antes de su expiración prevista; el nuevo login A también devolvió 401. El perfil público por UUID anterior devolvió 404 y la alerta marcada QA desapareció del listado. Los nuevos IDs de usuario fueron 2 y 3 frente a 4 y 5 anteriores. Es evidencia de pérdida de disponibilidad de esos datos, compatible con reinicialización de SQLite efímera en Render; la causa exacta no está confirmada mediante logs. No se reutilizaron identificadores anteriores para operar. El segundo intento se ejecutó de forma continua y pasó. La incidencia de persistencia permanece como limitación, no se oculta ni se cuenta como caso adicional de la matriz de 22.
 
 Consultar el registro textual completo en
 la sección 8 de PRUEBAS.md.
@@ -391,9 +392,8 @@ desarrollo y HTTPS para producción.
 
 - Algunas pruebas históricas no conservan
   evidencia individual.
-- S05 no incluye un PUT ajeno ejecutado.
-- La aceptación del alcance corresponde
-  al equipo.
+- El informe original no incluía PUT ajeno; el complemento de Heidy lo verificó (E10 de PRUEBAS.md).
+- La aceptación final del cierre corresponde al equipo.
 
 ## 11. Control de versión
 
@@ -433,52 +433,33 @@ La comparación se realizó respecto a 20004e9.
 Los cambios corresponden al cierre documental
 inicial y no al producto compilado.
 
-### Tag y Release
+### Integración de correcciones y tag
 
-Tag objetivo: v1.1.0.
+PR [#27](https://github.com/heycamQC/petpass-movil/pull/27) integrado, commit de trabajo `debaf2c`, main `3835d82973b74924884b8ac8d09e1828682a8423`.
 
-Estado: pendiente de creación o verificación,
-tras la aprobación del equipo.
+La comparación Git respecto al producto compilado `20004e97b88f79c64c0d009b62a16882d5e6b28c` contiene únicamente `README.md` y `docs/ecm/PARTE7_QA_APK_SOLEDAD.md`. No se requiere una nueva compilación.
 
-El tag debe corresponder al commit compilado,
-no al merge documental posterior.
+Tag `v1.1.0` publicado y verificado el 10/12/2026. Objeto tag `9856580bd39d6bb3998d1dd57af9f6e727c77e2b`; commit asociado `20004e97b88f79c64c0d009b62a16882d5e6b28c`. Se conserva el tag histórico `v1.0.0`.
 
-[Consultar tags](https://github.com/heycamQC/petpass-movil/tags).
+- [Consultar tag](https://github.com/heycamQC/petpass-movil/tree/v1.1.0).
+- [Release Android v1.1.0](https://github.com/heycamQC/petpass-movil/releases/tag/v1.1.0).
+- [Release Web/API v1.1.0](https://github.com/soledadvasquez-a11y/Protecto_Interactivo_PetPass/releases/tag/v1.1.0).
 
-[Consultar Releases](https://github.com/heycamQC/petpass-movil/releases).
-
-No se requiere una nueva compilación para
-los cambios documentales.
+Las dos Releases v1.1.0 fueron publicadas según confirmación de la responsable del cierre el 10/12/2026. Los tags se verificaron mediante Git remoto. La apertura de las Releases y la descarga del adjunto APK quedan como comprobación final por el equipo; no se acredita aquí una descarga independiente.
 
 ## 12. Conclusión
 
-PetPass ECM cuenta con una APK Android v1.1.0
-validada funcionalmente en dos dispositivos
-Android físicos.
+QA APK funcional reportado como aprobado: 17/17, incluida A17 y sus siete subcomprobaciones en el segundo Android. Los servicios públicos presentan 5 PASA y 0 PARCIAL tras la validación complementaria S05, sin fallos en la ejecución final de la matriz. Las evidencias textuales se conservan; las capturas originales no están incorporadas a los ZIP revisados.
 
-El resultado reportado de QA APK es 17/17.
+El producto ECM está publicado y versionado. Los PR de Soledad #97 y #98 (web/API) y #26 y #27 (Android) están integrados; las comparaciones Git contra los commits de producto confirmaron únicamente cambios documentales. El QA final consolidado registra 22 PASA, 0 FALLA y 0 PARCIAL en la matriz final (17/17 APK reportadas y 5/5 servicios públicos).
 
-La validación del segundo dispositivo mediante
-A17 incluye siete subcomprobaciones satisfactorias.
+**S05: PASA (10/10 subcomprobaciones)** tras la validación complementaria ejecutada por Heidy el 10/12/2026 (02:43:24–02:43:31, hora local), con dos cuentas nuevas exclusivamente QA. PUT propio HTTP 200 y ajeno HTTP 404 para mascota y alerta; ambos recursos permanecieron intactos tras los intentos ajenos. Limpieza y cierre de sesiones verificados. Se conserva el reporte original de Soledad del 09/12 como antecedente parcial.
 
-Los servicios públicos presentan cuatro casos
-PASA y un caso parcial de alcance.
+Las dos Releases v1.1.0 fueron publicadas según confirmación de la responsable del cierre el 10/12/2026. Los tags se verificaron mediante Git remoto. La apertura de las Releases y la descarga del adjunto APK quedan como comprobación final por el equipo; no se acredita aquí una descarga independiente.
 
-S05 cuenta con comprobaciones HTTP de aislamiento
-y permisos satisfactorias, sin prueba ejecutada
-de escritura ajena.
+El cierre técnico documental queda listo para aceptación del equipo después de integrar este último ajuste y comprobar los enlaces. El PDF de las diapositivas, el ensayo y la defensa pertenecen al Hito 5; no constituyen una nueva fase de desarrollo ECM.
 
-No se reportaron fallos funcionales en las
-comprobaciones de la matriz final.
-
-La documentación se prepara para revisión
-de Heidy y aceptación del equipo.
-
-Estado:
-
-QA APK FUNCIONAL REPORTADO COMO APROBADO.
-
-CIERRE DOCUMENTAL SUJETO A REVISIÓN.
+No se requiere modificar código, desplegar Render ni recompilar la APK. La incidencia de persistencia observada el 10/12 permanece documentada en PRUEBAS.md; no se garantiza persistencia durable.
 
 ## 13. Referencias
 
