@@ -568,259 +568,465 @@ El informe de compilaciones, diagnóstico, pruebas y observaciones se encuentra 
 `docs/ec4/PARTE6_APK_ANDROID.md`
 
 El APK corresponde a una versión de demostración y no implica publicación en Google Play.
-# PetPass La Paz — Android ECM
+# PetPass La Paz — Android ECM v1.1.0
 
 ![Version](https://img.shields.io/badge/version-1.1.0-aaa648)
 ![Android](https://img.shields.io/badge/platform-Android-3ddc84)
 ![Expo](https://img.shields.io/badge/Expo-SDK%2058-000020)
 
+**Proyecto académico — Taller de Proyectos Interactivos (IMU-324).**
+
+**APK oficial vigente: v1.1.0 / versionCode 2.**
+
+PetPass Android corresponde a la etapa ECM,
+desarrollada después de EC4 para fortalecer
+el producto presentado en el Hito 5.
+
+## Descarga y acceso
+
+- [Descargar APK Android v1.1.0](https://expo.dev/artifacts/eas/Wkvs-dRO9SHjR5yi1kh09CCGGyyt8tTnQx3O2Y1CTrA.apk).
+- [Consultar EAS Build](https://expo.dev/accounts/heycam/projects/petpass-movil/builds/ed2aa827-a97f-4f01-9c6f-5616110582e4).
+- [Abrir PetPass Web](https://petpass-la-paz-web.onrender.com).
+- [Consultar estado API](https://petpass-la-paz-api.onrender.com/api/health).
+- [Repositorio Web/API](https://github.com/soledadvasquez-a11y/Protecto_Interactivo_PetPass).
+- [Matriz oficial de pruebas](https://github.com/soledadvasquez-a11y/Protecto_Interactivo_PetPass/blob/main/PRUEBAS.md).
+
+La APK funciona de manera independiente
+y no necesita Expo Go, Metro ni servidores
+locales para acceder a producción.
+
 ## 1. Descripción
 
-PetPass Móvil es la aplicación Android del proyecto
-PetPass La Paz.
+PetPass Móvil es la aplicación Android del
+proyecto PetPass La Paz.
 
-Permite gestionar la información de mascotas,
-consultar carnets digitales, acceder al historial
-médico, publicar alertas y consultar lugares
+Permite gestionar mascotas, consultar carnets
+digitales, acceder al historial médico, publicar
+alertas comunitarias y consultar lugares
 relacionados con el bienestar animal.
 
-La aplicación utiliza una API REST compartida
-con la plataforma web.
+La aplicación comparte la API REST y la base
+de datos con PetPass Web.
 
-## 2. Público objetivo
+## 2. Problema y público objetivo
 
-Tutores de mascotas que necesitan organizar
-información de sus animales y acceder a mecanismos
-digitales de identificación, cuidado y comunicación
-comunitaria.
+La aplicación está orientada a tutores de mascotas
+que necesitan organizar información de sus
+animales y utilizar mecanismos digitales de
+identificación, cuidado y comunicación.
+
+PetPass facilita el acceso móvil a los
+recursos del sistema mediante una experiencia
+adaptada a dispositivos Android.
+
+El proyecto corresponde a un producto académico.
+Las demostraciones deben utilizar datos ficticios.
 
 ## 3. Funcionalidades ECM
 
-- Registro e inicio de sesión.
-- Persistencia de sesión.
-- Gestión de mascotas.
-- Captura de fotografías mediante cámara.
-- Selección de fotografías desde galería.
-- Carnet digital.
-- Exportación y compartición PNG.
-- Escaneo de códigos QR.
-- Perfil público mediante UUID.
-- Configuración de privacidad.
-- Historial médico.
-- Alertas comunitarias.
-- Mapa y ubicación GPS.
-- Integración con la aplicación web.
-
-## 4. APK oficial ECM
-
-| Campo | Valor |
+| Módulo | Funcionalidad |
 |---|---|
-| Versión | 1.1.0 |
-| versionCode | 2 |
-| Plataforma | Android |
-| Expo SDK | 58.0.0 |
-| Perfil | preview |
-| EAS Build | ed2aa827-a97f-4f01-9c6f-5616110582e4 |
+| Autenticación | Registro, login, sesión y logout |
+| Mascotas | Consulta y gestión de recursos propios |
+| Cámara | Captura de fotografías |
+| Galería | Selección de imágenes |
+| Carnet | Identificación digital de mascotas |
+| PNG | Exportación y compartición de carnet |
+| QR | Escaneo y acceso a perfil público |
+| Privacidad | Consentimientos de exposición de datos |
+| Historial | Consulta y gestión de registros médicos |
+| Alertas | Publicación, pérdida y resolución |
+| Mapa | Lugares de interés, filtros y GPS |
+| Contacto | Acciones de comunicación autorizadas |
+| Integración | Datos compartidos con PetPass Web |
 
-Commit compilado:
+La exportación de carnet utiliza PNG en Android
+y PDF o impresión en la plataforma web.
 
-20004e97b88f79c64c0d009b62a16882d5e6b28c
+El GPS corresponde a la ubicación del dispositivo.
+No constituye un sistema de rastreo de mascotas.
 
-### Descarga
+## 4. Equipo y aportes
 
-[Descargar APK v1.1.0](https://expo.dev/artifacts/eas/Wkvs-dRO9SHjR5yi1kh09CCGGyyt8tTnQx3O2Y1CTrA.apk)
+### Heidy Quispe
 
-[Consultar EAS Build](https://expo.dev/accounts/heycam/projects/petpass-movil/builds/ed2aa827-a97f-4f01-9c6f-5616110582e4)
+- Diseño y sistema visual móvil.
+- Historial médico y funcionalidades especiales.
+- EC4: versionado, despliegue web y compilación APK.
+- ECM: autenticación backend, PR web #87.
+- Correcciones complementarias de autenticación.
+- Cierre Parte 4, PR web #93.
+- Correcciones web, PR web #95.
+- Parte 6 móvil, PR #23.
+- Integración móvil, PR #24.
+- Preparación APK, PR #25.
+- Despliegue web, EAS Build y QA previo.
 
-## 5. Instalación
+### Daniel Gutierrez
 
-1. Descargar la APK oficial indicada.
-2. Instalar en un dispositivo Android.
-3. Verificar que corresponde a la versión 1.1.0.
-4. Abrir la aplicación.
-5. Iniciar sesión con una cuenta autorizada.
-6. Conceder permisos cuando sean necesarios
-   para las funcionalidades de cámara o ubicación.
+- Componentes reutilizables.
+- Registro, edición y eliminación de mascotas.
+- Alertas y operaciones CRUD.
+- QA y preparación inicial de EAS.
+- EC4: publicación de API y pruebas públicas.
+- ECM Parte 3: autenticación móvil, PR #22.
+- Referencia de implementación: a5dc284.
+- Despliegue y QA API ECM.
 
-En caso de error de instalación o firma,
-contactar al equipo responsable.
+### Soledad Vásquez
 
-La APK de producción no necesita Expo Go,
-Metro ni un backend local.
+- Navegación móvil.
+- Mascotas y carnet.
+- Home, mapa y perfil público.
+- Login, Cuenta y Registro Tutor.
+- Integración de funcionalidades nativas.
+- EC4: preparación backend, integración móvil
+  con servicios públicos y regresión APK.
+- ECM Parte 2: autenticación web, PR web #88,
+  #89 y #90.
+- Parte 4: recursos backend, PR web #92.
+- Parte 5: mejoras web, PR web #94.
+- Parte 7: QA APK y servicios públicos.
+- Cierre documental Web, PR #97.
+- Cierre documental Android, PR #26.
+- Consolidación de las correcciones finales.
 
-## 6. Servicios de producción
+### Referencias de contribución
+
+- [PR Android](https://github.com/heycamQC/petpass-movil/pulls).
+- [PR Web/API](https://github.com/soledadvasquez-a11y/Protecto_Interactivo_PetPass/pulls).
+- [Historial Android](https://github.com/heycamQC/petpass-movil/commits/main/).
+
+Los aportes históricos de EC3 y EC4 se
+conservan en las secciones posteriores.
+
+Las referencias del tablero, prototipo y
+evidencias UX deben incorporarse una vez
+confirmadas por el equipo.
+
+## 5. Tecnologías
+
+| Tecnología | Responsabilidad |
+|---|---|
+| React Native | Interfaz móvil nativa |
+| Expo SDK 58 | Desarrollo y funciones del dispositivo |
+| JavaScript | Lógica cliente |
+| SecureStore | Almacenamiento móvil de sesión |
+| EAS Build | Generación de APK |
+| Node.js 24 y Express | Backend compartido |
+| SQLite | Persistencia centralizada |
+| React y Vite | Cliente web |
+| HTTPS | Comunicación de producción |
+| Git y GitHub | Versionado y colaboración |
+
+React Native y Expo permiten aprovechar la
+experiencia del equipo con React y mantener
+coherencia entre los clientes web y móvil.
+
+La API compartida centraliza las reglas de
+negocio, autorización y persistencia.
+
+## 6. Arquitectura
+
+```mermaid
+flowchart TD
+    M["PetPass Android"]
+    W["PetPass Web"]
+    S["SecureStore"]
+    A["API REST Express"]
+    D[("SQLite")]
+
+    M --> S
+    M -->|HTTPS| A
+    W -->|HTTPS| A
+    A --> D
+```
+
+La aplicación no accede directamente a SQLite.
+
+La API administra sesiones con tokens opacos,
+propiedad de recursos y exposición autorizada
+de perfiles públicos.
+
+Las sesiones móviles utilizan SecureStore.
+
+La sincronización se realiza mediante nuevas
+consultas a la API y no mediante WebSockets.
+
+[Consultar arquitectura ECM completa](https://github.com/soledadvasquez-a11y/Protecto_Interactivo_PetPass/blob/main/docs/ecm/ARQUITECTURA_ECM.md).
+
+## 7. Ejecución local para desarrollo
+
+### Requisitos
+
+- Git.
+- Node.js y npm compatibles con Expo SDK 58.
+- Node.js 24 para ejecutar el backend compartido.
+- Expo Go compatible para desarrollo.
+- Dispositivo Android o emulador.
+
+### Clonar el repositorio
+
+```powershell
+git clone https://github.com/heycamQC/petpass-movil.git
+cd petpass-movil
+npm ci
+```
+
+Si los repositorios ya existen localmente,
+utilizar sus carpetas actuales.
+
+### Configuración de entorno
+
+Crear `.env.local` a partir de `.env.example`.
+
+#### Desarrollo contra producción
+
+```dotenv
+EXPO_PUBLIC_API_URL=https://petpass-la-paz-api.onrender.com
+EXPO_PUBLIC_WEB_URL=https://petpass-la-paz-web.onrender.com
+```
+
+Utilizar únicamente recursos de prueba autorizados.
+
+#### Desarrollo completamente local
+
+```dotenv
+EXPO_PUBLIC_API_URL=http://TU_IPV4_LAN:3000
+EXPO_PUBLIC_WEB_URL=http://TU_IPV4_LAN:5173
+```
+
+Reemplazar TU_IPV4_LAN por la dirección real
+del equipo que ejecuta Express y Vite.
+
+No añadir /api a las URLs base.
+
+No utilizar localhost como dirección del PC
+desde un Android físico.
+
+### Terminal 1 — Backend local
+
+Desde el repositorio Web/API:
+
+```powershell
+cd backend
+npm ci
+npm run dev
+```
+
+Utilizar una base SQLite local separada
+para las pruebas de desarrollo.
+
+### Terminal 2 — Web local
+
+Desde la raíz del repositorio Web/API:
+
+```powershell
+npm ci
+npm run dev -- --host 0.0.0.0
+```
+
+Configurar las variables del frontend según
+el README Web.
+
+### Terminal 3 — Android
+
+Desde la raíz de petpass-movil:
+
+```powershell
+npm ci
+npx expo start --clear
+```
+
+Abrir Expo Go para el entorno de desarrollo.
+
+La APK oficial de producción no requiere
+ejecutar estas terminales.
+
+No subir `.env.local`, node_modules, bases
+SQLite, credenciales ni tokens.
+
+## 8. Servicios de producción
 
 | Servicio | URL |
 |---|---|
 | Web | https://petpass-la-paz-web.onrender.com |
 | API | https://petpass-la-paz-api.onrender.com |
 | Health | https://petpass-la-paz-api.onrender.com/api/health |
+| APK | [Descargar v1.1.0](https://expo.dev/artifacts/eas/Wkvs-dRO9SHjR5yi1kh09CCGGyyt8tTnQx3O2Y1CTrA.apk) |
+| EAS | [Compilación oficial](https://expo.dev/accounts/heycam/projects/petpass-movil/builds/ed2aa827-a97f-4f01-9c6f-5616110582e4) |
 
 La contraseña de la cuenta Demo se solicita
-al equipo de forma privada.
+al equipo mediante un canal privado.
 
-No se publican credenciales en este repositorio.
+## 9. APK oficial e instalación
 
-## 7. Stack tecnológico
+### Información del artefacto
 
-- React Native.
-- Expo SDK 58.
-- JavaScript.
-- SecureStore.
-- EAS Build.
-- Android.
-- API REST.
-- HTTPS en producción.
+| Campo | Valor |
+|---|---|
+| Proyecto Expo | @heycam/petpass-movil |
+| Versión | 1.1.0 |
+| versionCode | 2 |
+| Plataforma | Android |
+| Expo SDK | 58 |
+| Perfil EAS | preview |
+| Distribución | internal |
+| Package | com.petpasslapaz.movil |
+| Build ID | ed2aa827-a97f-4f01-9c6f-5616110582e4 |
+| Estado EAS reportado | finished |
+| SHA compilado | 20004e97b88f79c64c0d009b62a16882d5e6b28c |
+| Fingerprint | d738e4ba52a0572045191ebc4b90f256d675fb5b |
 
-El backend compartido utiliza Node.js, Express
-y SQLite.
+### Instalar
 
-## 8. Ejecución local para desarrollo
+1. Descargar la APK oficial v1.1.0.
+2. Instalar el artefacto en Android.
+3. Comprobar que la versión instalada sea 1.1.0.
+4. Abrir PetPass.
+5. Iniciar sesión con una cuenta autorizada.
+6. Conceder permisos únicamente cuando se requieran.
 
-Requisitos:
+Si Android informa un problema de instalación
+o firma, consultar al equipo responsable.
 
-- Git.
-- Node.js y npm compatibles con el proyecto.
-- Entorno de desarrollo Expo.
-- Dispositivo Android o emulador.
+La APK necesita conexión a Internet para
+consultar los servicios remotos.
 
-```bash
-git clone https://github.com/heycamQC/petpass-movil.git
-cd petpass-movil
-npm ci
-```
+No depende de Metro ni Expo Go.
 
-Consultar `.env.example` y preparar `.env.local`
-con las variables que requiere la configuración
-actual del proyecto.
+## 10. Calidad y versionado
 
-Para desarrollo contra un backend local se
-utiliza la dirección IPv4 accesible desde
-el dispositivo.
+### Dispositivos evaluados
 
-Para producción se utilizan las URLs HTTPS
-oficiales.
+| Dato | Dispositivo A | Dispositivo B |
+|---|---|---|
+| Ejecutor | Soledad Vásquez | Soledad Viscarra |
+| Modelo | Samsung Galaxy A56 5G | HONOR BRP-NX3 |
+| Android | 16 | 16 |
+| Interfaz | One UI 8.5 | MagicOS 10.0 |
+| Red | Wi-Fi y datos móviles | Wi-Fi |
+| Instalación | Nueva | Nueva |
+| APK | 1.1.0 | 1.1.0 |
+| Fecha QA | 09/12/2026 | 09/12/2026 |
+| Resultado reportado | PASA | PASA |
 
-Ejecutar:
+### Resultados
 
-```bash
-npx expo start
-```
+| Bloque | PASA | FALLA | PARCIAL | Total |
+|---|---:|---:|---:|---:|
+| APK Android | 17 | 0 | 0 | 17 |
+| Servicios públicos | 4 | 0 | 1 | 5 |
+| Total | 21 | 0 | 1 | 22 |
 
-Estos comandos corresponden al entorno de
-desarrollo, no a la instalación de la APK final.
+A17: PASA reportado.
 
-No subir `.env.local`, tokens, contraseñas,
-node_modules ni bases de datos.
+B1-B7: siete subcomprobaciones satisfactorias.
 
-## 9. Arquitectura
+S05: comprobaciones visuales y HTTP de lectura
+satisfactorias, con autorización de escritura
+no comprobada mediante PUT.
 
-La aplicación Android consume la misma API
-central que la aplicación web.
+S05 permanece parcial de alcance hasta su
+aceptación definitiva por el equipo.
 
-La API es responsable de autenticar usuarios,
-autorizar operaciones privadas y gestionar
-los recursos compartidos.
+La matriz oficial se mantiene exclusivamente
+en el repositorio Web/API.
 
-Las sesiones móviles utilizan SecureStore.
+### Documentación
 
-La sincronización de recursos ocurre mediante
-nuevas consultas a la API.
-
-[Consultar arquitectura ECM](https://github.com/soledadvasquez-a11y/Protecto_Interactivo_PetPass/blob/main/docs/ecm/ARQUITECTURA_ECM.md).
-
-## 10. Equipo y aportes
-
-### Soledad Vásquez
-
-- Autenticación web.
-- Recursos backend.
-- Mejoras web.
-- QA final de la APK instalada.
-- QA de servicios públicos.
-- Cierre documental ECM.
-
-### Heidy
-
-- Autenticación backend y correcciones móviles.
-- Mejoras móviles Parte 6.
-- Integración ECM.
-- Preparación del artefacto Android.
-- Compilación APK mediante EAS.
-- QA previo de producción.
-
-### Daniel
-
-- Implementación de autenticación móvil.
-- Despliegue de API ECM.
-- QA de API de producción.
-
-Los aportes EC4 y ECM se respaldan mediante
-commits, Pull Requests y documentos históricos.
-
-## 11. QA de Android
-
-Fecha del QA final: 09/12/2026.
-
-Resultados reportados por Soledad:
-
-- APK instalada: 17/17 PASA.
-- Servicios públicos: 5/5 PASA.
-
-La matriz oficial se mantiene en el repositorio
-Web/API para evitar resultados contradictorios.
-
-Consultar:
-
-- [QA APK Soledad](docs/ecm/PARTE7_QA_APK_SOLEDAD.md).
+- [Informe QA APK](docs/ecm/PARTE7_QA_APK_SOLEDAD.md).
 - [PRUEBAS.md oficial](https://github.com/soledadvasquez-a11y/Protecto_Interactivo_PetPass/blob/main/PRUEBAS.md).
-- [Parte 3 - Auth móvil](docs/ecm/PARTE3_MOVIL_AUTH.md).
-- [Parte 6 - Mejoras móviles](docs/ecm/PARTE6_MOVIL_ENHANCEMENTS.md).
+- [Parte 3 — Auth móvil](docs/ecm/PARTE3_MOVIL_AUTH.md).
+- [Parte 6 — Mejoras móviles](docs/ecm/PARTE6_MOVIL_ENHANCEMENTS.md).
 - [Cierre ECM](https://github.com/soledadvasquez-a11y/Protecto_Interactivo_PetPass/blob/main/docs/ecm/PARTE7_CIERRE_FINAL.md).
 
-## 12. Versionado
+### Versionado
 
-APK compilada: v1.1.0.
+Producto compilado: v1.1.0.
 
-Commit compilado:
-20004e97b88f79c64c0d009b62a16882d5e6b28c
+SHA:
 
-Tag previsto: v1.1.0.
+20004e97b88f79c64c0d009b62a16882d5e6b28c.
 
-El tag debe apuntar al commit compilado,
-no al merge documental posterior.
+PR documental inicial integrado: #26.
 
-[Consultar Releases](https://github.com/heycamQC/petpass-movil/releases).
+Commit documental inicial:
 
-## 13. Limitaciones conocidas
+a1c44260f5839d37e4d4148075ca054b2fcc98fa.
 
-- SQLite efímera en el backend de Render Free.
-- Posibles arranques en frío.
-- Posible pérdida de sesiones y datos al
-  reemplazar una instancia.
+Rama de correcciones:
+
+docs/ecm-correcciones-finales.
+
+Tag objetivo: v1.1.0, sujeto a aceptación
+y verificación.
+
+El tag debe corresponder al commit compilado,
+no al HEAD documental.
+
+- [Tags Android](https://github.com/heycamQC/petpass-movil/tags).
+- [Releases Android](https://github.com/heycamQC/petpass-movil/releases).
+
+Se conserva el tag histórico v1.0.0.
+
+## 11. Limitaciones conocidas
+
+- SQLite efímera en Render Free.
+- Posible pérdida de datos, sesiones y UUID.
+- Arranque en frío de servicios.
 - Recuperación por correo sin proveedor.
-- Sincronización por reconsulta, no tiempo real.
-- Auditoría previa con 3 vulnerabilidades moderadas
-  en dependencias transitivas de Expo.
-- HTTP local permitido para desarrollo;
-  producción utiliza HTTPS.
+- Sincronización mediante reconsulta.
+- Sin rastreo de mascotas ni sincronización permanente.
+- Auditoría previa con tres vulnerabilidades
+  moderadas en dependencias transitivas Expo.
+- HTTP local para desarrollo y HTTPS en producción.
+- Distribución interna académica, no publicación
+  en Google Play.
 
-No se deben modificar dependencias ni recompilar
-la APK durante el cierre documental.
+No ejecutar npm audit fix --force durante
+las correcciones documentales.
 
-## 14. Estado
+No modificar dependencias, app.json, eas.json
+ni configuración de producción.
 
-Aplicación Android ECM v1.1.0 compilada.
+## 12. Estado de cierre
 
-QA funcional final reportado como aprobado.
+La APK ECM v1.1.0 se encuentra compilada.
 
-Consolidación documental, verificación de
-evidencias, aprobación de PR y Release sujetos
-al proceso de cierre del equipo.
+Se reportó su funcionamiento en dos dispositivos
+Android, incluyendo conectividad mediante
+datos móviles en uno de ellos.
+
+El QA APK presenta 17/17 resultados reportados
+como satisfactorios.
+
+La aceptación final requiere revisión de S05,
+evidencias, nuevos PR documentales y verificación
+de tags y Releases.
+
+No se requiere una nueva compilación.
+
+El PDF y ensayo de defensa corresponden a la
+etapa académica posterior.
 
 ---
 
-# Archivo histórico del proyecto
+# Archivo histórico del proyecto — EC3 y EC4
 
-Se conserva a continuación la documentación
-anterior como evidencia del desarrollo EC4 y ECM.
+La documentación siguiente corresponde a las
+etapas anteriores de desarrollo y despliegue.
+
+Se conservan las versiones anteriores, resultados,
+contribuciones y configuraciones como evidencia.
+
+Las referencias a autenticación demostrativa,
+APK 1.0.0 y funcionamiento mediante Expo Go
+describen sus respectivos antecedentes históricos.
+
+Para instalar y evaluar el producto vigente,
+utilizar exclusivamente las instrucciones y
+enlaces de ECM v1.1.0 al comienzo del README.
+
+---
+
