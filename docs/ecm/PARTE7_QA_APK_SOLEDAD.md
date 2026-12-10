@@ -7,8 +7,10 @@
 | Campo | Valor |
 |---|---|
 | Proyecto | PetPass La Paz |
+| Asignatura | IMU-324 |
 | Entrega | ECM |
 | Responsable | Soledad Vásquez |
+| Ejecución complementaria | Soledad Viscarra |
 | Fecha | 09/12/2026 |
 | Versión | 1.1.0 |
 | versionCode | 2 |
@@ -16,219 +18,466 @@
 
 ## 2. Objetivo
 
-Validar la aplicación Android instalada en
-dispositivos reales, utilizando la API pública
-de producción, sin depender de Expo Go ni de
-un entorno local de desarrollo.
+Validar la APK Android instalada en dos
+dispositivos físicos utilizando la API pública
+de producción.
+
+Comprobar la independencia respecto de Expo Go,
+Metro y servidores locales.
+
+Documentar los resultados, características de
+los dispositivos, evidencias y limitaciones
+del QA final.
+
+La matriz oficial se mantiene en PRUEBAS.md
+del repositorio Web/API.
 
 ## 3. Referencia del artefacto
 
+| Campo | Valor |
+|---|---|
+| Proyecto Expo | @heycam/petpass-movil |
+| Versión | 1.1.0 |
+| versionCode | 2 |
+| Expo SDK | 58 |
+| Perfil | preview |
+| Distribución | internal |
+| Package | com.petpasslapaz.movil |
+| Estado EAS reportado | finished |
+| Build ID | ed2aa827-a97f-4f01-9c6f-5616110582e4 |
+| Fingerprint | d738e4ba52a0572045191ebc4b90f256d675fb5b |
+
 Commit compilado:
 
-20004e97b88f79c64c0d009b62a16882d5e6b28c
-
-EAS Build ID:
-
-ed2aa827-a97f-4f01-9c6f-5616110582e4
-
-Perfil: preview.
-
-Estado de compilación reportado: finished.
+20004e97b88f79c64c0d009b62a16882d5e6b28c.
 
 - [APK oficial](https://expo.dev/artifacts/eas/Wkvs-dRO9SHjR5yi1kh09CCGGyyt8tTnQx3O2Y1CTrA.apk).
 - [EAS Build](https://expo.dev/accounts/heycam/projects/petpass-movil/builds/ed2aa827-a97f-4f01-9c6f-5616110582e4).
 
-## 4. Dispositivo utilizados
+Se conserva el mismo artefacto compilado.
 
-| Dispositivo | Marca y modelo | Android | One UI | Red | Instalación |
-|---|---|---|---|---|---|
-| A | Samsung Galaxy A56 5G (SM-A566E/DS) | 16 | 8.5 | Wi-Fi y datos móviles | Por confirmar si fue nueva o actualización |
-| B | Pendiente de validación | Pendiente | Pendiente | Pendiente | Pendiente |
+Los cambios posteriores de documentación no
+requieren una nueva APK.
 
-### Información adicional del dispositivo A
+## 4. Dispositivos utilizados
 
-- Marca: Samsung.
-- Modelo: Galaxy A56 5G.
-- Código de modelo: SM-A566E/DS.
-- Sistema operativo: Android 16.
-- Versión de One UI: 8.5.
-- Parche de seguridad: 5 de septiembre de 2026.
-- Fecha de QA: 9 de diciembre de 2026.
-- Versión evaluada de PetPass: 1.1.0.
-- versionCode: 2.
-- Entorno: producción HTTPS.
-- API: https://petpass-la-paz-api.onrender.com
+| Dato | Dispositivo A | Dispositivo B |
+|---|---|---|
+| Ejecutor | Soledad Vásquez | Soledad Viscarra |
+| Marca y modelo | Samsung Galaxy A56 5G | HONOR BRP-NX3 |
+| Código de modelo | SM-A566E/DS | BRP-NX3 |
+| Sistema operativo | Android 16 | Android 16 |
+| Interfaz | One UI 8.5 | MagicOS 10.0 |
+| Parche de seguridad | 05/09/2026 | 01/11/2026 |
+| Fecha QA | 09/12/2026 | 09/12/2026 |
+| Hora QA | No registrada | No registrada |
+| Red | Wi-Fi y datos móviles | Wi-Fi |
+| Instalación | Nueva | Nueva |
+| APK evaluada | 1.1.0 | 1.1.0 |
+| versionCode según EAS | 2 | 2 |
+| Evidencia | Capturas de información del sistema | Capturas de información del sistema |
+| Resultado reportado | PASA | PASA |
 
-La validación funcional se realizó mediante la APK
-instalada en el dispositivo A, sin depender de
-Expo Go, Metro ni servidores locales.
+La validación se realizó mediante dos
+instalaciones nuevas de la APK oficial.
 
-Se reportó funcionamiento mediante Wi-Fi y datos
-móviles.
+El dispositivo A fue evaluado mediante Wi-Fi
+y datos móviles.
 
-La validación en un segundo dispositivo Android
-queda pendiente de ejecución y documentación.
+El dispositivo B fue evaluado mediante Wi-Fi.
 
-Por privacidad, no se incluyen números de serie,
-IMEI ni otros identificadores únicos del dispositivo.
+Se cumple según reporte el requisito de
+conectividad mediante datos móviles en al
+menos uno de los dos dispositivos.
+
+Los modelos y versiones de Android fueron
+identificados mediante capturas del sistema.
+
+No se incluyen IMEI, números de serie ni otros
+identificadores únicos de los dispositivos.
 
 ## 5. Metodología
 
-Se utilizó la aplicación instalada para realizar
-pruebas funcionales contra la API de producción.
+La validación inicial se realizó en el
+Samsung Galaxy A56 5G.
+
+Se ejecutaron pruebas de instalación, inicio
+de sesión, gestión de mascotas, fotografías,
+carnet digital, historial médico, alertas,
+mapa, QR y conectividad.
 
 La cuenta Demo se utilizó para comprobar
-el acceso al sistema.
+el acceso inicial al sistema.
 
-Para las operaciones de escritura se utilizaron
-recursos de prueba autorizados.
+Las operaciones de escritura se realizaron
+sobre recursos autorizados de prueba.
 
-Se incluyeron flujos de:
+Posteriormente se efectuó una validación
+complementaria en el HONOR BRP-NX3.
 
-- Autenticación.
-- Gestión de mascotas.
-- Cámara y galería.
-- Carnet digital.
-- Códigos QR.
-- Privacidad.
-- Historial médico.
-- Alertas.
-- Mapa y GPS.
-- Integración web/móvil.
-- Persistencia de sesión.
-- Conectividad móvil.
-- Segundo dispositivo Android.
+Se reportó la creación de una cuenta, registro
+de mascota, reporte de pérdida, acceso mediante
+QR, historial médico y acciones de contacto.
+
+El flujo de contacto se comprobó sin necesidad
+de realizar comunicaciones reales a terceros.
+
+También se validaron mapa, GPS, persistencia
+de sesión, cierre de sesión y sincronización
+entre la web y el segundo Android.
+
+Los resultados anteriores corresponden al
+reporte funcional de la ejecución.
+
+Las pruebas de Expo Go se conservan como
+antecedentes y no sustituyen el QA de APK.
 
 ## 6. Resultado reportado
 
-| Bloque | Casos | PASA reportado |
-|---|---:|---:|
-| QA APK instalada | 17 | 17 |
-| Servicios públicos | 5 | 5 |
+| Bloque | Total | PASA | FALLA | PARCIAL | LIMITACIÓN | PENDIENTE |
+|---|---:|---:|---:|---:|---:|---:|
+| APK Android | 17 | 17 | 0 | 0 | 0 | 0 |
+| Servicios públicos | 5 | 4 | 0 | 1 | 0 | 0 |
+| Total | 22 | 21 | 0 | 1 | 0 | 0 |
 
-No se reportaron fallos funcionales en la
-matriz final presentada por la responsable.
+Resultado funcional APK: 17/17 reportado.
+
+El segundo Android fue validado mediante A17.
+
+S05 presenta comprobaciones ejecutadas
+satisfactorias, con alcance pendiente de
+aceptación respecto a autorización de escritura.
 
 La matriz oficial A01-A17 y S01-S05 se encuentra en:
 
-[PRUEBAS.md oficial — Web/API](https://github.com/soledadvasquez-a11y/Protecto_Interactivo_PetPass/blob/main/PRUEBAS.md).
+[PRUEBAS.md — Web/API](https://github.com/soledadvasquez-a11y/Protecto_Interactivo_PetPass/blob/main/PRUEBAS.md).
 
-No se duplica la matriz completa en este documento
-para evitar inconsistencias entre repositorios.
+No se duplica la matriz completa en el
+repositorio móvil.
 
 ## 7. Alcance funcional
 
-Se reportó la aprobación de los flujos de
-instalación, identidad visual, login, mascotas,
-gestión de fotografías, carnet PNG, escáner QR,
-privacidad, contacto autorizado, historial,
-alertas, mapa, integración con web y sesión.
+### 7.1. Validación inicial A01-A16
 
-También se reportó funcionamiento con datos
-móviles y validación en un segundo Android.
+Se conservan los resultados reportados de:
 
-El resultado debe acompañarse de los respaldos
-disponibles de cada prueba.
+- Instalación y apertura independiente.
+- Identidad visual.
+- Inicio de sesión.
+- Consulta y gestión de mascotas.
+- Cámara y galería.
+- Carnet digital y exportación PNG.
+- Escaneo QR.
+- Perfil público y privacidad.
+- Acciones de contacto autorizado.
+- Historial médico.
+- Alertas y estado de pérdida.
+- Mapa y GPS.
+- Integración web/móvil.
+- Persistencia y cierre de sesión.
+- Conectividad mediante datos móviles.
+
+Las comprobaciones históricas sin evidencia
+individual se identifican como resultados
+funcionales reportados.
+
+### 7.2. Validación complementaria A17
+
+Dispositivo: HONOR BRP-NX3.
+
+Android: 16.
+
+MagicOS: 10.0.
+
+Ejecutor: Soledad Viscarra.
+
+Consolidación: Soledad Vásquez.
+
+Fecha: 09/12/2026.
+
+Red: Wi-Fi.
+
+Instalación: nueva.
+
+| ID | Comprobación | Resultado reportado |
+|---|---|---|
+| B1 | APK oficial instalada y versión 1.1.0 comprobada | PASA |
+| B2 | Apertura sin Expo Go, Metro ni servidor local | PASA |
+| B3 | Login correcto y red registrada | PASA |
+| B4 | Consulta de mascotas e historial médico | PASA |
+| B5 | Carnet y QR que abre perfil HTTPS correcto | PASA |
+| B6 | Mapa, GPS, alertas, persistencia y cierre de sesión | PASA |
+| B7 | Sincronización entre web y segundo Android | PASA |
+
+Resultado A17: PASA reportado.
+
+Las siete subcomprobaciones forman parte de
+A17 y no incrementan el número de casos de
+la matriz oficial.
 
 ## 8. Servicios públicos
 
 API:
+
 https://petpass-la-paz-api.onrender.com
 
 Web:
+
 https://petpass-la-paz-web.onrender.com
 
-Comprobaciones independientes en PowerShell:
+### 8.1. Resultados de disponibilidad y protección
 
 - S01: HTTP 200, status ok.
 - S02: HTTP 401 sin token.
+- S03: login, PDF y QR reportados como PASA.
+- S04: GPS HTTPS reportado como PASA.
 
-Fecha y hora de S01:
+Evidencia S01:
+
 09/12/2026, 09:52:32.
 
-S03 y S04 reportadas como aprobadas.
+Revalidación de health:
 
-S05 reportada como aprobada funcionalmente;
-detalle HTTP pendiente de documentar.
+09/12/2026, 22:30:24.
+
+### 8.2. S05 — Aislamiento entre cuentas
+
+Responsable de comprobación HTTP:
+Soledad Vásquez.
+
+Herramienta: Windows PowerShell.
+
+Recurso temporal QA: QA-A-Coco.
+
+Se confirmaron dos sesiones independientes.
+
+| Comprobación | Resultado observado |
+|---|---|
+| Sesiones independientes | OK |
+| Listado ajeno contiene mascota QA | False |
+| Consulta propia | HTTP 200 |
+| Consulta ajena | HTTP 404 |
+| Alerta comunitaria visible | True |
+| Propietario puede editar | True |
+| Otra cuenta puede editar | False |
+
+La consulta privada ajena se rechazó
+correctamente mediante HTTP 404.
+
+La alerta pública permaneció visible y
+canEdit=false para la otra cuenta.
+
+Se ejecutaron solicitudes de cierre de sesión
+en ambas sesiones temporales, sin errores
+visibles en la salida compartida.
+
+Fecha y hora del cierre:
+
+09/12/2026, 23:52:06.
+
+### 8.3. Alcance S05
+
+Las comprobaciones ejecutadas fueron
+satisfactorias.
+
+No se ejecutó un PUT ajeno contra la alerta
+temporal.
+
+No se afirma haber comprobado el rechazo
+HTTP de escritura.
+
+Debe confirmarse si ambas sesiones finales
+fueron exclusivamente de QA o si se
+reutilizó una cuenta Demo.
+
+Clasificación conservadora:
+
+PARCIAL de alcance, pendiente de aceptación
+formal por el equipo.
+
+Consultar el registro textual completo en
+la sección 8 de PRUEBAS.md.
 
 ## 9. Evidencias
 
-Las referencias individuales de capturas,
-archivos y registros de ejecución deben
-consolidarse en la matriz oficial.
+Se dispone de información técnica de:
 
-No se afirma la existencia de archivos de
-evidencia que no se hayan incorporado.
+- Samsung Galaxy A56 5G.
+- HONOR BRP-NX3.
 
-Datos pendientes:
+Ambos dispositivos utilizan Android 16.
 
-- Modelo y Android del dispositivo A.
-- Modelo y Android del dispositivo B.
-- Red utilizada por cada dispositivo.
-- Tipo de instalación.
-- Referencias de evidencia.
+Las capturas de información del sistema fueron
+compartidas durante la preparación del cierre.
 
-Las capturas deben excluir credenciales,
-tokens, números personales, ubicaciones
-precisas y datos de terceros.
+Las siete subcomprobaciones de A17 se
+encuentran respaldadas por el reporte escrito
+de resultados.
+
+Las evidencias HTTP de S01, S02 y S05
+se consolidan en PRUEBAS.md.
+
+### Referencias al índice oficial
+
+| Evidencia | Contenido |
+|---|---|
+| E01 | Reporte funcional A01-A16 |
+| E02 | Información técnica de los dispositivos |
+| E03 | Registro de B1-B7 |
+| E04 | Health y revalidación |
+| E05 | HTTP 401 sin token |
+| E06 | Reporte S03 |
+| E07 | Reporte S04 |
+| E08 | Aislamiento y permisos S05 |
+| E09 | Cierre de sesiones S05 |
+
+Estas referencias corresponden al índice
+documental de PRUEBAS.md.
+
+No representan rutas de archivos no incorporados.
+
+Cuando no se conserva una captura individual,
+se identifica la fuente como reporte funcional.
+
+Los respaldos adicionales deberán revisarse
+antes de adjuntarlos a GitHub.
+
+### Privacidad
+
+No publicar:
+
+- IMEI o números de serie.
+- Contraseñas.
+- Tokens.
+- Correos personales.
+- Teléfonos.
+- Ubicaciones precisas.
+- Información de terceros.
+- Archivos de base de datos o sesión.
 
 ## 10. Limitaciones
 
-- La producción utiliza almacenamiento SQLite
-  efímero en Render Free.
-- Los datos pueden perderse por reemplazo
-  o reinicio de instancia.
-- La sincronización se realiza por reconsulta.
-- La recuperación por correo no dispone de
-  proveedor de envío.
-- La auditoría previa reportó 3 vulnerabilidades
-  moderadas en dependencias transitivas de Expo.
+### Producción
 
-Referencias de auditoría:
+- SQLite utiliza almacenamiento efímero en Render Free.
+- Los datos y sesiones pueden perderse por reinicios
+  o reemplazos de instancia.
+- Los UUID de recursos semilla pueden cambiar.
+- El servicio puede presentar arranques en frío.
+- La recuperación por correo no dispone de proveedor.
+- La sincronización se realiza por reconsulta.
+
+### Android
+
+La auditoría previa reportó tres vulnerabilidades
+moderadas en dependencias transitivas:
+
+Expo -> @expo/fingerprint -> minimatch.
+
+Referencias:
 
 - GHSA-g3hv-75wg-m249.
 - GHSA-c859-jr93-m5j4.
 
-No modificar dependencias ni ejecutar
-npm audit fix --force durante el cierre.
+No se afirma que la auditoría esté limpia ni
+que exista una explotación observada.
+
+No ejecutar npm audit fix --force durante el cierre.
 
 La configuración permite HTTP local para
 desarrollo y HTTPS para producción.
 
+### Alcance del QA
+
+- Algunas pruebas históricas no conservan
+  evidencia individual.
+- S05 no incluye un PUT ajeno ejecutado.
+- La aceptación del alcance corresponde
+  al equipo.
+
 ## 11. Control de versión
 
-El QA corresponde al commit:
+### Producto Android evaluado
 
-20004e97b88f79c64c0d009b62a16882d5e6b28c
+20004e97b88f79c64c0d009b62a16882d5e6b28c.
 
-Rama documental:
+### Documentación inicial
 
-docs/ecm-cierre-final
+Commit:
 
-Tag objetivo:
+a1c44260f5839d37e4d4148075ca054b2fcc98fa.
 
-v1.1.0
+Pull Request:
 
-El tag debe crearse o verificarse sobre el
-commit compilado tras la aprobación del equipo.
+https://github.com/heycamQC/petpass-movil/pull/26.
+
+Estado: integrado según revisión del equipo.
+
+### Main de partida
+
+da2c9f4c99ce67c7e76c7bc415d539c9ecdd08ce.
+
+### Rama de correcciones
+
+docs/ecm-correcciones-finales.
+
+### Diferencias iniciales verificadas
+
+```text
+M README.md
+A docs/ecm/PARTE7_QA_APK_SOLEDAD.md
+```
+
+La comparación se realizó respecto a 20004e9.
+
+Los cambios corresponden al cierre documental
+inicial y no al producto compilado.
+
+### Tag y Release
+
+Tag objetivo: v1.1.0.
+
+Estado: pendiente de creación o verificación,
+tras la aprobación del equipo.
+
+El tag debe corresponder al commit compilado,
+no al merge documental posterior.
+
+[Consultar tags](https://github.com/heycamQC/petpass-movil/tags).
+
+[Consultar Releases](https://github.com/heycamQC/petpass-movil/releases).
 
 No se requiere una nueva compilación para
 los cambios documentales.
 
 ## 12. Conclusión
 
-La aplicación Android ECM presenta un resultado
-funcional reportado de 17/17 pruebas aprobadas.
+PetPass ECM cuenta con una APK Android v1.1.0
+validada funcionalmente en dos dispositivos
+Android físicos.
 
-Los servicios públicos presentan un resultado
-reportado de 5/5 pruebas aprobadas.
+El resultado reportado de QA APK es 17/17.
 
-La documentación se prepara para la revisión
-final del equipo, manteniendo transparentes
-los respaldos pendientes.
+La validación del segundo dispositivo mediante
+A17 incluye siete subcomprobaciones satisfactorias.
+
+Los servicios públicos presentan cuatro casos
+PASA y un caso parcial de alcance.
+
+S05 cuenta con comprobaciones HTTP de aislamiento
+y permisos satisfactorias, sin prueba ejecutada
+de escritura ajena.
+
+No se reportaron fallos funcionales en las
+comprobaciones de la matriz final.
+
+La documentación se prepara para revisión
+de Heidy y aceptación del equipo.
 
 Estado:
-QA FUNCIONAL REPORTADO COMO APROBADO.
+
+QA APK FUNCIONAL REPORTADO COMO APROBADO.
+
 CIERRE DOCUMENTAL SUJETO A REVISIÓN.
 
 ## 13. Referencias
@@ -237,3 +486,6 @@ CIERRE DOCUMENTAL SUJETO A REVISIÓN.
 - [Matriz oficial de pruebas](https://github.com/soledadvasquez-a11y/Protecto_Interactivo_PetPass/blob/main/PRUEBAS.md).
 - [Arquitectura ECM](https://github.com/soledadvasquez-a11y/Protecto_Interactivo_PetPass/blob/main/docs/ecm/ARQUITECTURA_ECM.md).
 - [Cierre final ECM](https://github.com/soledadvasquez-a11y/Protecto_Interactivo_PetPass/blob/main/docs/ecm/PARTE7_CIERRE_FINAL.md).
+- [APK oficial](https://expo.dev/artifacts/eas/Wkvs-dRO9SHjR5yi1kh09CCGGyyt8tTnQx3O2Y1CTrA.apk).
+- Guía de correcciones y cierre definitivo del 09/12/2026.
+- Registros QA y PowerShell del 09/12/2026.
